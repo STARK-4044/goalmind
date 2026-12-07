@@ -1,0 +1,51 @@
+{
+  "audit_date": "2026-12-05",
+  "status": "phase_a_complete_local_training_blocked",
+  "host": {
+    "os": "Windows 11 (build 26200; WindowsProductName reports Windows 10 Home Single Language)",
+    "architecture": "64-bit",
+    "python": "3.13.11",
+    "ram_bytes": 7926509568,
+    "disk_free_bytes_on_workspace_volume": 52664061952,
+    "gpu": null,
+    "nvidia_smi": "not installed / no NVIDIA GPU detected",
+    "cuda_toolkit": null
+  },
+  "python_packages_detected": {
+    "torch": "2.11.0+cpu",
+    "transformers": "5.5.0",
+    "peft": "0.20.0",
+    "trl": "0.24.0",
+    "accelerate": "1.14.0",
+    "bitsandbytes": "0.50.0",
+    "datasets": "4.3.0",
+    "unsloth": "2026.7.6",
+    "fastapi": "0.141.1",
+    "pydantic": "2.12.5"
+  },
+  "torch": {
+    "cuda_build": null,
+    "cuda_available": false,
+    "device_count": 0
+  },
+  "base_model": {
+    "repo_id": "Qwen/Qwen2.5-3B-Instruct",
+    "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "status": "public_and_ungated; metadata and license saved, weight download incomplete",
+    "architecture": "Qwen2ForCausalLM",
+    "parameters": 3085938688,
+    "context_length_tokens": 32768,
+    "generation_limit_tokens": 8192,
+    "tokenizer": "Qwen2 tokenizer; Transformers AutoTokenizer/chat template supported",
+    "license": "Qwen Research License Agreement",
+    "license_limit": "non-commercial purposes only; obtain a separate license for commercial use",
+    "distribution_attribution": "Built with Qwen / Improved using Qwen must be prominently displayed when applicable",
+    "source": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct",
+    "download_attempt": "Two attempts to resume the pinned snapshot failed: read timeout followed by DNS resolution failure for huggingface.co. Some incomplete shard temp files remain; no complete model weights are present."
+  },
+  "notes": [
+    "The installed ML libraries are present but do not constitute a compatible CUDA training stack: PyTorch is CPU-only, and the Windows host has no NVIDIA device.",
+    "The local RAM and lack of GPU make QLoRA training infeasible here. Do not start a model download or training run on this host.",
+    "GPU training and BitsAndBytes compatibility must be verified on the selected Linux GPU environment before training. No cloud instance was launched and no money was spent."
+  ]
+}
