@@ -4,6 +4,32 @@ GoalMind-3B is a prototype for turning a user's goal into a structured, dependen
 
 > **Project status:** This repository contains a small, synthetic pilot dataset and the scripts for validation, training, evaluation, and serving. It does not contain a completed fine-tune: the pinned base-model weights are incomplete, no adapter has been trained, and baseline inference has not run. The current pilot is too small to pass the training preflight.
 
+![GoalMind turning a goal into ordered steps](docs/screenshots/plan-light.png)
+
+## Web UI
+
+A chat-style web app in `frontend/` (React 19, HeroUI v3, Tailwind CSS v4, Vite). You type a goal and get back numbered steps, each with its dependencies ("after 2, 3") and a "done when" check. The app keeps chat history, offers light and dark themes, and works on mobile.
+
+```bash
+cd frontend
+npm install
+npm run dev   # http://localhost:5173
+```
+
+**Demo mode** is on by default. Plans come from a built-in offline stand-in, and each reply is labelled as a demo. To use the real model, start the API (see [Local API](#local-api)), then go to account menu → **Settings**, turn off Demo mode, and enter your API key. Sign-in is local only and is not real authentication. See [frontend/README.md](frontend/README.md) for details.
+
+| Sign in | New chat |
+| --- | --- |
+| ![Sign-in screen](docs/screenshots/login.png) | ![Empty chat with suggested goals](docs/screenshots/new-chat.png) |
+
+| Dark theme | Mobile |
+| --- | --- |
+| ![Plan in dark theme](docs/screenshots/plan-dark.png) | <img src="docs/screenshots/mobile.png" alt="Plan on a phone-sized screen" width="260"> |
+
+## GoalMind-small
+
+`small/` holds a lighter variant: **SmolLM2-135M-Instruct** (Apache-2.0), fully fine-tuned on 3,000 synthetic goal/plan pairs, which can be trained on a free Colab or Kaggle GPU. `goalmind_camber.ipynb` runs the same training on Camber. See [small/README.md](small/README.md).
+
 ## What works now
 
 - Generate and structurally validate the six-example synthetic pilot.
@@ -68,10 +94,12 @@ All routes except `GET /health` require the `X-API-Key` header. Keep the develop
 
 | Path | Purpose |
 | --- | --- |
+| `frontend/` | Web UI (React + HeroUI) |
+| `small/` | GoalMind-small: SmolLM2-135M pipeline |
 | `backend/` | FastAPI inference service |
 | `configs/` | Model and training configuration |
 | `dataset/` | Pilot JSONL splits, dataset card, and reports |
-| `docs/` | Model card |
+| `docs/` | Model card and UI screenshots |
 | `evaluations/` | Locked prompts and generated evaluation results |
 | `experiments/`, `logs/`, `reports/` | Training runs, logs, and reports |
 | `models/base/` | Pinned base-model snapshot metadata and files |

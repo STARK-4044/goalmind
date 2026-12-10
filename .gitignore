@@ -41,6 +41,11 @@ logs/
 # Generated evaluation outputs
 evaluations/*_results.json
 
+# Local agent tooling state and scratch output
+.claude-flow/
+Claude outputs/
+.playwright-mcp/
+
 # Editor and operating-system files
 .idea/
 .DS_Store

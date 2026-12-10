@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-background text-foreground antialiased;
+}
+
+/* ChatGPT-style monochrome accent: black buttons in light mode, white in dark mode */
+:root,
+[data-theme="light"] {
+  --accent: oklch(0.21 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+}
+
+.dark,
+[data-theme="dark"] {
+  --accent: oklch(0.96 0 0);
+  --accent-foreground: oklch(0.21 0 0);
+}
