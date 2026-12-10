@@ -1,8 +1,10 @@
-# GoalMind-3B
+# GoalMind
 
-GoalMind-3B is a prototype for turning a user's goal into a structured, dependency-aware plan. The intended model is Qwen2.5-3B-Instruct, adapted with QLoRA and exposed through a local FastAPI service.
+GoalMind turns a user's goal into a structured, dependency-aware plan. Each plan is a list of numbered steps; each step says which steps it depends on and gives a "done when" check.
 
-> **Project status:** This repository contains a small, synthetic pilot dataset and the scripts for validation, training, evaluation, and serving. It does not contain a completed fine-tune: the pinned base-model weights are incomplete, no adapter has been trained, and baseline inference has not run. The current pilot is too small to pass the training preflight.
+The model is **SmolLM2-135M-Instruct** (`HuggingFaceTB/SmolLM2-135M-Instruct`, Apache-2.0), fully fine-tuned on 3,000 synthetic goal/plan pairs. It is small enough to train for free on a Kaggle or Colab GPU. The pipeline lives in [`small/`](small/README.md).
+
+> **Project status:** The SmolLM2 data, training, evaluation and prediction scripts are ready, but no training run has finished yet, so there is no trained checkpoint in this repository. The web UI runs in demo mode until a model is served.
 
 ![GoalMind turning a goal into ordered steps](docs/screenshots/plan-light.png)
 
@@ -16,7 +18,7 @@ npm install
 npm run dev   # http://localhost:5173
 ```
 
-**Demo mode** is on by default. Plans come from a built-in offline stand-in, and each reply is labelled as a demo. To use the real model, start the API (see [Local API](#local-api)), then go to account menu → **Settings**, turn off Demo mode, and enter your API key. Sign-in is local only and is not real authentication. See [frontend/README.md](frontend/README.md) for details.
+**Demo mode** is on by default. Plans come from a built-in offline stand-in, and each reply is labelled as a demo. Sign-in is local only and is not real authentication. See [frontend/README.md](frontend/README.md) for details.
 
 | Sign in | New chat |
 | --- | --- |
@@ -26,60 +28,57 @@ npm run dev   # http://localhost:5173
 | --- | --- |
 | ![Plan in dark theme](docs/screenshots/plan-dark.png) | <img src="docs/screenshots/mobile.png" alt="Plan on a phone-sized screen" width="260"> |
 
-## GoalMind-small
+## Train the model
 
-`small/` holds a lighter variant: **SmolLM2-135M-Instruct** (Apache-2.0), fully fine-tuned on 3,000 synthetic goal/plan pairs, which can be trained on a free Colab or Kaggle GPU. `goalmind_camber.ipynb` runs the same training on Camber. See [small/README.md](small/README.md).
+Training needs an NVIDIA GPU; a free Kaggle or Colab T4 is enough. On the GPU machine, from the `small/` folder:
 
-## What works now
+```bash
+bash run_on_gpu.sh
+```
 
-- Generate and structurally validate the six-example synthetic pilot.
-- Prepare and run model download, GPU preflight, QLoRA training, and comparative evaluation on a suitable machine.
-- Run a FastAPI service after the base weights and a trained adapter are available.
+That one command installs packages, validates the data, trains, evaluates against the untrained base model, tries one goal, and packs everything into `goalmind-small-results.tgz`. Step-by-step instructions for Kaggle, Colab, Vast.ai and RunPod are in [small/README.md](small/README.md). To train on Camber, upload `small.zip` and follow [`goalmind_camber.ipynb`](goalmind_camber.ipynb).
 
-Training, inference, and deployment are currently blocked by missing model weights and a trained adapter. The local audit machine has no CUDA GPU. No paid GPU or public deployment has been used.
+Once trained, try it on your own goal:
 
-## Quick start: dataset pilot
+```bash
+python small/scripts/predict.py "Build a recipe manager web app and deploy it"
+```
 
-Python 3 can run the standard-library dataset scripts. Training uses a separate Python 3.11 environment. From the repository root:
+## Repository layout
 
-```powershell
+| Path | Purpose |
+| --- | --- |
+| `small/` | **Main model:** SmolLM2-135M data, training, evaluation and prediction |
+| `small.zip`, `goalmind_camber.ipynb` | Upload bundle and notebook for training on Camber |
+| `frontend/` | Web UI (React + HeroUI) |
+| `docs/` | Model card and UI screenshots |
+| `backend/` | FastAPI inference service (still loads the legacy Qwen model, see below) |
+| `scripts/`, `configs/`, `dataset/`, `models/`, `evaluations/`, `experiments/`, `logs/`, `reports/` | Legacy Qwen2.5-3B pipeline |
+
+## Legacy: GoalMind-3B (Qwen2.5-3B-Instruct)
+
+The project started with **Qwen2.5-3B-Instruct** adapted with QLoRA. That pipeline is still in the repository but is no longer the main model: it needs a 16–24 GiB GPU, its pinned weights never finished downloading, no adapter was trained, and Qwen's license allows non-commercial use only.
+
+The FastAPI service in `backend/` was built for this pipeline. It loads `models/base` plus a QLoRA adapter, so it does not serve the SmolLM2 model yet, and the web UI can't use SmolLM2 until it does.
+
+<details>
+<summary>Qwen pipeline commands</summary>
+
+Intended for **Linux x86_64, Python 3.11, and an NVIDIA GPU with at least 16 GiB VRAM**. Install a CUDA-compatible PyTorch build first, then:
+
+```bash
+python -m pip install -r requirements.txt
 python scripts/generate_dataset.py
 python scripts/validate_dataset.py
-```
-
-The generator rewrites `dataset/train.jsonl`, `dataset/validation.jsonl`, `dataset/test.jsonl`, and `dataset/dataset_statistics.json`. The examples are synthetic and are not ready for training without review and expansion.
-
-## GPU training and evaluation
-
-Training is intended for **Linux x86_64, Python 3.11, and an NVIDIA GPU with at least 16 GiB VRAM** (24 GiB recommended). Use an authorized machine and check the base-model license before downloading or using it. Install a PyTorch build compatible with the machine's CUDA driver first, then install the project dependencies:
-
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-# Install the CUDA-compatible PyTorch build for your machine first.
-python -m pip install -r requirements.txt
-```
-
-On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`; the training stack is not intended to run on Windows.
-
-After reviewing and expanding the dataset to meet the preflight minimums (100 train / 20 validation / 20 test examples), run:
-
-```bash
 python scripts/download_model.py
-python scripts/validate_dataset.py
 python scripts/preflight.py
 python scripts/train.py
 python scripts/evaluate.py --adapter experiments/qlora-001/best-adapter
 ```
 
-The download script fetches the pinned Qwen2.5-3B-Instruct snapshot into `models/base/`. Preflight checks CUDA, VRAM, free disk, BitsAndBytes, and dataset size; it does not replace a one-step GPU smoke test or data-quality review. Training outputs are written under `experiments/qlora-001/`. Baseline inference is also available with `python scripts/baseline.py`, once the base weights are complete and a CUDA GPU is available.
+The pilot dataset has only six examples, below the preflight minimum of 100 train / 20 validation / 20 test.
 
-See [environment setup](environment_setup.md), the [training guide](TRAINING_GUIDE.md), and the [deployment guide](DEPLOYMENT_GUIDE.md) for requirements and cautions.
-
-## Local API
-
-The API requires complete base weights, a trained adapter, CUDA, and a configured API key. Set the paths if they differ from the defaults, and provide a long, secret key through the environment:
+To run the API (needs complete base weights, a trained adapter, CUDA and an API key):
 
 ```bash
 export GOALMIND_BASE="models/base"
@@ -88,24 +87,10 @@ export GOALMIND_API_KEY="<secret>"
 uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-All routes except `GET /health` require the `X-API-Key` header. Keep the development server bound to localhost; its in-process rate limit is not suitable for public or multi-worker deployment. See [API documentation](API_DOCUMENTATION.md) before integrating a client.
+All routes except `GET /health` require the `X-API-Key` header. Keep the server bound to localhost. See the [API documentation](API_DOCUMENTATION.md), [environment setup](environment_setup.md), [training guide](TRAINING_GUIDE.md) and [deployment guide](DEPLOYMENT_GUIDE.md).
 
-## Repository layout
-
-| Path | Purpose |
-| --- | --- |
-| `frontend/` | Web UI (React + HeroUI) |
-| `small/` | GoalMind-small: SmolLM2-135M pipeline |
-| `backend/` | FastAPI inference service |
-| `configs/` | Model and training configuration |
-| `dataset/` | Pilot JSONL splits, dataset card, and reports |
-| `docs/` | Model card and UI screenshots |
-| `evaluations/` | Locked prompts and generated evaluation results |
-| `experiments/`, `logs/`, `reports/` | Training runs, logs, and reports |
-| `models/base/` | Pinned base-model snapshot metadata and files |
-| `models/adapters/`, `models/final/` | Adapter locations |
-| `scripts/` | Dataset, download, training, preflight, and evaluation tools |
+</details>
 
 ## License and attribution
 
-Review [LICENSE_AND_ATTRIBUTION.md](LICENSE_AND_ATTRIBUTION.md) and the model's own license before downloading, training, or redistributing model files or adapters. The base model is subject to non-commercial terms; this project does not grant broader rights.
+SmolLM2-135M-Instruct is Apache-2.0. The legacy Qwen2.5-3B-Instruct model is under the Qwen Research License (non-commercial only). See [LICENSE_AND_ATTRIBUTION.md](LICENSE_AND_ATTRIBUTION.md) before redistributing model files or adapters.

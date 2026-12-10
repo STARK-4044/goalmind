@@ -1,7 +1,7 @@
 # GoalMind-small
 
 A small goal → plan model: **SmolLM2-135M-Instruct**, fully fine-tuned on 3,000 synthetic goal/plan pairs.
-It sits next to the GoalMind-3B pipeline and doesn't change any of it.
+This is GoalMind's main model. It replaced the earlier Qwen2.5-3B pipeline, which is still in the repository root as a legacy option.
 
 - **Base model:** `HuggingFaceTB/SmolLM2-135M-Instruct` (Apache-2.0, so commercial use is allowed)
 - **Output:** one compact JSON plan per goal (example below)

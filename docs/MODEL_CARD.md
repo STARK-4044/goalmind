@@ -1,5 +1,7 @@
 # GoalMind-3B model card (development status)
 
+> **Superseded:** GoalMind's main model is now SmolLM2-135M-Instruct (see [`small/README.md`](../small/README.md)). This card describes the legacy Qwen2.5-3B pipeline.
+
 ## Intended use
 
 Goal decomposition into actionable, dependency-aware plans for educational and planning assistance. Users should review plans before relying on them for consequential work.
