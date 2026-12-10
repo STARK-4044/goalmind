@@ -2,6 +2,16 @@
 
 Login screen and a ChatGPT-style chat for GoalMind, built with **HeroUI v3** (React 19, Tailwind CSS v4, Vite).
 
+![A goal turned into ordered steps](../docs/screenshots/plan-light.png)
+
+| Sign in | New chat |
+| --- | --- |
+| ![Sign-in screen](../docs/screenshots/login.png) | ![Empty chat with suggested goals](../docs/screenshots/new-chat.png) |
+
+| Dark theme | Mobile |
+| --- | --- |
+| ![Plan in dark theme](../docs/screenshots/plan-dark.png) | <img src="../docs/screenshots/mobile.png" alt="Plan on a phone-sized screen" width="260"> |
+
 ## Run it
 
 ```bash
