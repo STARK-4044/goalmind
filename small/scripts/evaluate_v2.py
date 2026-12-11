@@ -109,7 +109,7 @@ def score(rows, outputs):
         sums[g]["n"] += 1
         details.append({"group": g, "subset": row["subset"], "category": row["category"],
                         "conversation": row["messages"][:-1], "expected": expected, "got": kind,
-                        "output": obj if obj else out[:1500], "reference": row["messages"][-1]["content"], **m})
+                        "output": obj if obj else out[:6000], "reference": row["messages"][-1]["content"], **m})
     table = {}
     for g, d in sums.items():
         n = d["n"]
@@ -245,7 +245,7 @@ def main():
             lines += [f"**{glabel}** — last message: {ex['conversation'][-1]['content']}", "",
                       "```json", json.dumps(ex["output"], ensure_ascii=False)[:1200], "```", ""]
     (OUT / "EVAL_V2.md").write_text("\n".join(lines), encoding="utf-8")
-    print("\n".join(lines[:60]))
+    print("\n".join(lines))
 
 
 if __name__ == "__main__":

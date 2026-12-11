@@ -30,7 +30,7 @@ from common import check_reply, clean_reply, parse_json_object, repair_plan  # n
 from seeds import (CATEGORIES, FOLLOW_UP_KINDS, HELD_OUT, NON_GOAL_KINDS, PEOPLE, PLAN_FOLLOW_UPS,  # noqa: E402
                    PYTHON_TOPICS, STYLES, SYNTAX_HELD_OUT, SYNTAX_STYLES)
 
-GENERATOR_VERSION = 3  # bump when the data format or rules change; run_v2_on_gpu.sh rebuilds older data
+GENERATOR_VERSION = 4  # bump when the data format or rules change; run_v2_on_gpu.sh rebuilds older data
 compact = lambda obj: json.dumps(obj, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
 
 # ------------------------------------------------------------------------------------------ prompts
@@ -114,6 +114,7 @@ CODE:
 TIP: <one short tip or common mistake>
 
 Rules: Python 3 only. The example must run on its own exactly as written and print its result with print().
+Use single quotes for strings in the example (for example print('hi') and f'{name}'), not double quotes.
 Do not write the output; it will be added automatically."""
 
 
@@ -494,6 +495,7 @@ def main():
         stats[name] = {"total": len(rows), "by_subset": dict(Counter(r["subset"] for r in rows))}
     stats["minutes"] = round((time.time() - started) / 60, 1)
     stats["generator_version"] = GENERATOR_VERSION
+    stats["scale"] = args.scale
     (out / "stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")
 
     lines = ["# Sample of generated data", ""]

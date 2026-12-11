@@ -142,11 +142,27 @@ def check_reply(obj):
             and 0 < len(obj["reply"].strip()) <= MAX_REPLY_CHARS)
 
 
+def recover_reply(text):
+    """Rescue a {"reply": ...} answer whose JSON is slightly broken: a missing closing '"}' or an unescaped
+    quote inside a code example. Small models make both mistakes; the reply text itself is usually fine."""
+    m = re.match(r'\s*\{\s*"reply"\s*:\s*"(.*)', text, flags=re.S)
+    if not m:
+        return None
+    body = m.group(1).rstrip()
+    body = re.sub(r'"\s*\}\s*$', "", body)  # drop the proper ending if it is there
+    body = body.rstrip('"').rstrip()
+    body = (body.replace("\\\\", "\x00").replace('\\"', '"').replace("\\n", "\n").replace("\\t", "    ")
+            .replace("\x00", "\\"))
+    obj = {"reply": clean_reply(body)}
+    return obj if check_reply(obj) else None
+
+
 def classify_output(text, goal):
     """Return ("plan", plan) | ("reply", {"reply": str}) | ("invalid", None) for a v2 model output."""
     obj = parse_json_object(text)
     if obj is None:
-        return "invalid", None
+        rescued = recover_reply(text)
+        return ("reply", rescued) if rescued else ("invalid", None)
     if "reply" in obj and "tasks" not in obj:
         return ("reply", {"reply": clean_reply(obj["reply"])}) if check_reply(obj) else ("invalid", None)
     plan = repair_plan(obj, goal)

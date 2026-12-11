@@ -36,8 +36,12 @@ pip cache purge >/dev/null 2>&1 || true   # install leftovers can take several G
 python -c "import vllm, torch; print('vllm', vllm.__version__, '| torch', torch.__version__, '| cuda', torch.cuda.is_available())"
 
 step "Generate data with $TEACHER (scale $SCALE)"
-DATA_VERSION=$(python -c "import json;print(json.load(open('data_v2/stats.json')).get('generator_version',0))" 2>/dev/null || echo 0)
-if [ "$DATA_VERSION" != "3" ]; then rm -rf data_v2; fi   # data from an older generator is rebuilt
+# rebuild the data if it came from an older generator or a different SCALE (e.g. the dry run)
+DATA_ID=$(python -c "import json;s=json.load(open('data_v2/stats.json'));print(s.get('generator_version',0),float(s.get('scale',0)))" 2>/dev/null || echo none)
+if [ "$DATA_ID" != "4 $(python -c "print(float('$SCALE'))")" ]; then
+  [ -d data_v2 ] && echo "existing data_v2 ($DATA_ID) doesn't match this run; rebuilding"
+  rm -rf data_v2
+fi
 if [ -f data_v2/train.jsonl ] && [ "${REGENERATE:-0}" != "1" ]; then
   echo "data_v2 already exists; skipping (set REGENERATE=1 to rebuild)"
 else
