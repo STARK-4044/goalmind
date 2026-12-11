@@ -5,6 +5,7 @@ import { DotsIcon, LogoMark, LogoutIcon, MoonIcon, PlusIcon, SettingsIcon, Sideb
 interface Props {
   user: User;
   chats: Chat[];
+  loadingChats?: boolean;
   activeId: string | null;
   theme: "light" | "dark";
   onNewChat: () => void;
@@ -61,7 +62,7 @@ export function Sidebar(p: Props) {
 
       <ScrollShadow className="-mx-1 flex-1 overflow-y-auto px-1" size={24}>
         {p.chats.length === 0 ? (
-          <p className="px-3 py-6 text-sm text-muted">Your chats will show up here.</p>
+          <p className="px-3 py-6 text-sm text-muted">{p.loadingChats ? "Loading your chats…" : "Your chats will show up here."}</p>
         ) : (
           groupByDate(p.chats).map(([label, list]) => (
             <section key={label} className="mb-3">

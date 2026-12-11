@@ -1,39 +1,83 @@
 import { useState } from "react";
-import { Button, Card, FieldError, Form, Input, Label, Link, TextField } from "@heroui/react";
-import type { User } from "../lib/types";
-import { EyeIcon, EyeOffIcon, LogoMark } from "./icons";
+import { Alert, Button, Card, FieldError, Form, Input, Label, Link, TextField } from "@heroui/react";
+import { authMessage, supabase } from "../lib/supabase";
+import { EyeIcon, EyeOffIcon, LogoMark, MailIcon } from "./icons";
 
-interface Props {
-  /**
-   * Called after a successful sign-in. The GoalMind backend has no user accounts yet
-   * (it only checks an API key), so this screen signs in locally. Replace `authenticate`
-   * below with a call to your real auth API when you add one.
-   */
-  onLogin: (user: User) => void;
-}
+type Mode = "signin" | "signup";
 
-async function authenticate(mode: "signin" | "signup", email: string, _password: string, name: string): Promise<User> {
-  await new Promise((r) => setTimeout(r, 500));
-  const fallbackName = email.split("@")[0].replace(/[._-]+/g, " ");
-  return { email, name: (mode === "signup" && name.trim()) || fallbackName };
-}
-
-export function LoginScreen({ onLogin }: Props) {
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+/** Sign in / create account with Supabase Auth. App.tsx switches to the chat once a session exists. */
+export function LoginScreen() {
+  const [mode, setMode] = useState<Mode>("signin");
   const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [checkEmail, setCheckEmail] = useState<string | null>(null);
   const signup = mode === "signup";
+
+  function switchMode(next: Mode) {
+    setMode(next);
+    setError(null);
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
+    const email = String(data.get("email")).trim();
+    const password = String(data.get("password"));
     setPending(true);
+    setError(null);
     try {
-      const user = await authenticate(mode, String(data.get("email")), String(data.get("password")), String(data.get("name") ?? ""));
-      onLogin(user);
+      if (signup) {
+        const { data: res, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { name: String(data.get("name") ?? "").trim() },
+            emailRedirectTo: window.location.origin,
+          },
+        });
+        if (error) throw error;
+        // With "Confirm email" on (Supabase's default) there's no session until the link is clicked
+        if (!res.session) setCheckEmail(email);
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      }
+    } catch (err) {
+      setError(authMessage(err as Error));
     } finally {
       setPending(false);
     }
+  }
+
+  if (checkEmail) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center bg-background-secondary px-4 py-10">
+        <Card className="w-full max-w-sm">
+          <Card.Content className="flex flex-col items-center gap-4 py-6 text-center">
+            <span className="flex size-12 items-center justify-center rounded-full bg-default">
+              <MailIcon size={22} />
+            </span>
+            <div>
+              <h1 className="text-xl font-semibold">Check your email</h1>
+              <p className="mt-1 text-sm text-muted">
+                We sent a confirmation link to <span className="font-medium text-foreground">{checkEmail}</span>. Open it on this device to
+                finish creating your account.
+              </p>
+            </div>
+            <Button
+              variant="secondary"
+              onPress={() => {
+                setCheckEmail(null);
+                switchMode("signin");
+              }}
+            >
+              Back to sign in
+            </Button>
+          </Card.Content>
+        </Card>
+      </main>
+    );
   }
 
   return (
@@ -52,6 +96,15 @@ export function LoginScreen({ onLogin }: Props) {
         <Card className="w-full">
           <Card.Content>
             <Form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+              {error && (
+                <Alert status="danger">
+                  <Alert.Indicator />
+                  <Alert.Content>
+                    <Alert.Description>{error}</Alert.Description>
+                  </Alert.Content>
+                </Alert>
+              )}
+
               {signup && (
                 <TextField name="name" autoComplete="name" isRequired>
                   <Label>Name</Label>
@@ -71,7 +124,7 @@ export function LoginScreen({ onLogin }: Props) {
                 type={showPassword ? "text" : "password"}
                 autoComplete={signup ? "new-password" : "current-password"}
                 isRequired
-                validate={(v) => (v.length > 0 && v.length < 8 ? "Use at least 8 characters." : null)}
+                validate={(v) => (signup && v.length > 0 && v.length < 8 ? "Use at least 8 characters." : null)}
               >
                 <Label>Password</Label>
                 <div className="relative">
@@ -99,7 +152,7 @@ export function LoginScreen({ onLogin }: Props) {
 
         <p className="text-sm text-muted">
           {signup ? "Already have an account?" : "New to GoalMind?"}{" "}
-          <Link className="text-sm font-medium" onPress={() => setMode(signup ? "signin" : "signup")}>
+          <Link className="text-sm font-medium" onPress={() => switchMode(signup ? "signin" : "signup")}>
             {signup ? "Sign in" : "Create an account"}
           </Link>
         </p>

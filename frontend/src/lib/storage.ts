@@ -1,8 +1,6 @@
-import type { Chat, Settings, User } from "./types";
+import type { Settings } from "./types";
 
 const KEYS = {
-  user: "goalmind.user",
-  chats: "goalmind.chats",
   settings: "goalmind.settings",
   theme: "goalmind.theme",
 } as const;
@@ -27,17 +25,15 @@ function write(key: string, value: unknown) {
 
 export const DEFAULT_SETTINGS: Settings = {
   serverUrl: "", // empty = same origin, forwarded to the backend by the Vite proxy
-  apiKey: "",
   skillLevel: "beginner",
-  demoMode: true,
+  demoMode: false,
 };
 
 export const storage = {
-  loadUser: () => read<User | null>(KEYS.user, null),
-  saveUser: (u: User | null) => write(KEYS.user, u),
-  loadChats: () => read<Chat[]>(KEYS.chats, []),
-  saveChats: (c: Chat[]) => write(KEYS.chats, c),
-  loadSettings: () => ({ ...DEFAULT_SETTINGS, ...read<Partial<Settings>>(KEYS.settings, {}) }),
+  loadSettings: (): Settings => {
+    const { serverUrl, skillLevel, demoMode } = { ...DEFAULT_SETTINGS, ...read<Partial<Settings>>(KEYS.settings, {}) };
+    return { serverUrl, skillLevel, demoMode };
+  },
   saveSettings: (s: Settings) => write(KEYS.settings, s),
   loadTheme: () => read<"light" | "dark" | null>(KEYS.theme, null),
   saveTheme: (t: "light" | "dark") => write(KEYS.theme, t),

@@ -42,6 +42,7 @@ export function Composer({ loading, onSend, onStop, autoFocus }: Props) {
           aria-label="Describe your goal"
           placeholder="Describe a goal…"
           rows={1}
+          maxLength={500}
           autoFocus={autoFocus}
           value={value}
           onChange={(e) => setValue(e.target.value)}

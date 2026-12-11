@@ -33,6 +33,7 @@ export interface Chat {
 }
 
 export interface User {
+  id: string;
   name: string;
   email: string;
 }
@@ -41,7 +42,6 @@ export type SkillLevel = "beginner" | "intermediate" | "advanced";
 
 export interface Settings {
   serverUrl: string;
-  apiKey: string;
   skillLevel: SkillLevel;
   demoMode: boolean;
 }

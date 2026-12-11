@@ -47,12 +47,6 @@ export function SettingsModal({ isOpen, onOpenChange, settings, onSave }: Props)
                 <Description>Leave empty in development: requests go through Vite to 127.0.0.1:8000.</Description>
               </TextField>
 
-              <TextField type="password" value={draft.apiKey} onChange={(v) => set("apiKey", v)} isDisabled={draft.demoMode}>
-                <Label>API key</Label>
-                <Input placeholder="GOALMIND_API_KEY value" autoComplete="off" />
-                <Description>Sent as the X-API-Key header. Stored only in this browser.</Description>
-              </TextField>
-
               <div className="flex flex-col gap-2">
                 <Label>Your skill level</Label>
                 <ButtonGroup size="sm" variant="tertiary" className="self-start">

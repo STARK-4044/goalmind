@@ -1,6 +1,7 @@
 # GoalMind web
 
-Login screen and a ChatGPT-style chat for GoalMind, built with **HeroUI v3** (React 19, Tailwind CSS v4, Vite).
+Login and a ChatGPT-style chat for GoalMind, built with **HeroUI v3** (React 19, Tailwind CSS v4, Vite).
+**Supabase** handles sign-up/login and stores chats; the **GoalMind-small** model runs in `small/server.py`.
 
 ![A goal turned into ordered steps](../docs/screenshots/plan-light.png)
 
@@ -12,39 +13,59 @@ Login screen and a ChatGPT-style chat for GoalMind, built with **HeroUI v3** (Re
 | --- | --- |
 | ![Plan in dark theme](../docs/screenshots/plan-dark.png) | <img src="../docs/screenshots/mobile.png" alt="Plan on a phone-sized screen" width="260"> |
 
-## Run it
+```
+Browser (this app) ──► Supabase: sign up / log in, chats + messages (Postgres, row-level security)
+        │
+        └─ /api ──► small/server.py (FastAPI): checks the Supabase login token, runs the model on CPU
+```
 
-```bash
+## One-time setup
+
+**1. Create the tables.** In the Supabase dashboard: **SQL Editor → New query**, paste `supabase/schema.sql`, click **Run**.
+
+**2. Point email links at this app.** In **Authentication → URL Configuration**, set **Site URL** to `http://localhost:5173` and add it under **Redirect URLs**. Otherwise the confirmation email links to `localhost:3000`.
+
+Supabase's built-in email sender only allows a few emails per hour. For quick testing you can turn off **Confirm email** under **Authentication → Sign In / Providers → Email**. Turn it back on (and add your own SMTP) before real users sign up.
+
+**3. Keys.** `frontend/.env.local` already holds your project URL and **publishable** key. That key is meant to be public. Never put the **secret** key or the database password in the frontend.
+
+## Run it (two terminals)
+
+**Terminal 1: model server** (from the `small` folder):
+```powershell
+cd small
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-server.txt
+$env:SUPABASE_URL="https://nzekpywvzqpfeyycruuf.supabase.co"
+$env:SUPABASE_PUBLISHABLE_KEY="sb_publishable_OC0B0ayY8t_IU3e6aXI8jQ_dTGTnjZH"
+uvicorn server:app --host 127.0.0.1 --port 8000
+```
+Check it at http://127.0.0.1:8000/health: you should see `"status":"ok"`.
+
+**Terminal 2: web app** (from the `frontend` folder):
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
+Open http://localhost:5173, create an account, confirm the email, and send a goal.
 
-Open the URL Vite prints (usually http://localhost:5173).
-
-**Demo mode** is on by default, so the chat works without the backend and every reply is labelled as a demo. To use the real model:
-
-1. Start the backend from the project folder: `uvicorn backend.main:app --host 127.0.0.1 --port 8000` (with `GOALMIND_API_KEY` etc. set as in `API_DOCUMENTATION.md`).
-2. In the app: account menu (bottom left) → **Settings** → turn off **Demo mode**, paste your API key, Save.
-
-The backend has no CORS headers, so the browser doesn't call it directly. Vite forwards `/api` to `http://127.0.0.1:8000`. To point it somewhere else: `GOALMIND_BACKEND=http://host:port npm run dev`.
+Each plan takes about 5–10 seconds on a laptop CPU. To try the UI without the model server: account menu → **Settings** → **Demo mode**.
 
 ## What's where
 
 | File | Purpose |
 |---|---|
-| `src/components/LoginScreen.tsx` | Sign in / create account card with validation |
-| `src/components/ChatScreen.tsx` | Layout: sidebar, header, empty state with suggestions, chat thread |
-| `src/components/Sidebar.tsx` | New chat, history grouped by date, per-chat delete, account menu (theme, settings, log out) |
-| `src/components/MessageList.tsx` | Message bubbles, loading state, error with Retry |
-| `src/components/PlanView.tsx` | Renders a plan: analysis, questions, numbered steps with "after" links, copy as Markdown |
-| `src/components/Composer.tsx` | Auto-growing input; Enter sends, Shift+Enter adds a new line, Stop while waiting |
-| `src/components/SettingsModal.tsx` | Demo mode, server URL, API key, skill level |
-| `src/lib/api.ts` | Calls `POST /api/goal/decompose`; accepts both the 3B format (UUID ids, nested subtasks) and the small-model format |
-| `src/lib/demo.ts` | Offline sample replies for demo mode |
+| `supabase/schema.sql` | `chats` and `messages` tables; row-level security so each user only sees their own |
+| `src/lib/supabase.ts` | Supabase client, session token for the model server, friendly auth error messages |
+| `src/lib/chats.ts` | Load, create and delete chats and messages in Supabase |
+| `src/lib/api.ts` | Calls `POST /api/goal/decompose` with the user's login token |
+| `src/components/LoginScreen.tsx` | Sign in / create account / "check your email" |
+| `src/components/ChatScreen.tsx` | Sidebar, chat thread, saving in the background |
+| `src/components/PlanView.tsx` | Renders a plan as numbered steps with "after" links |
+| `../small/server.py` | FastAPI model server with Supabase token check and per-user rate limit |
 
-## Things to replace before real users
+## Deploying later
 
-- **Login is local only.** The backend has no user accounts, so `authenticate()` in `LoginScreen.tsx` accepts any email and a password of 8+ characters and stores the user in this browser. Swap it for a real auth API.
-- **Chats, settings and the API key are kept in `localStorage`** in this browser. Fine for development; for production, keep the API key on a server and not in the browser.
-- **The bundle is ~560 KB of JS** (HeroUI plus React Aria). Fine for now; split it with `import()` later if load time matters.
+- **Frontend:** `npm run build` produces `dist/`, which can go on any static host. Add the deployed URL to Supabase's Redirect URLs.
+- **Model server:** any VM with ~1 GB free RAM. If the web app is on a different domain, set `ALLOWED_ORIGINS=https://your-site` on the server and set the server URL in the app's Settings.

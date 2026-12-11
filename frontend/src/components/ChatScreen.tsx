@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Chip, Drawer, toast } from "@heroui/react";
-import { ApiError, requestPlan } from "../lib/api";
+import { ApiError, historyFor, requestPlan, type Turn } from "../lib/api";
+import * as db from "../lib/chats";
 import { storage, uid } from "../lib/storage";
 import type { Chat, Message, Settings, User } from "../lib/types";
 import { Composer } from "./Composer";
@@ -26,7 +27,8 @@ const SUGGESTIONS = [
 const titleFrom = (text: string) => (text.length > 42 ? `${text.slice(0, 40).trimEnd()}…` : text);
 
 export function ChatScreen({ user, theme, onToggleTheme, onLogout }: Props) {
-  const [chats, setChats] = useState<Chat[]>(() => storage.loadChats());
+  const [chats, setChats] = useState<Chat[]>([]);
+  const [loadingChats, setLoadingChats] = useState(true);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [settings, setSettings] = useState<Settings>(() => storage.loadSettings());
   const [loading, setLoading] = useState(false);
@@ -35,8 +37,30 @@ export function ChatScreen({ user, theme, onToggleTheme, onLogout }: Props) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
-  useEffect(() => storage.saveChats(chats), [chats]);
   useEffect(() => storage.saveSettings(settings), [settings]);
+
+  // Load this user's chats from Supabase once
+  useEffect(() => {
+    let cancelled = false;
+    db.listChats()
+      .then((list) => !cancelled && setChats(list))
+      .catch((e: Error) => toast.danger(`Couldn't load your chats: ${e.message}`))
+      .finally(() => !cancelled && setLoadingChats(false));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Writes for the same chat run in order (the chat row must exist before its messages)
+  const queues = useRef(new Map<string, Promise<void>>());
+  function persist(chatId: string, write: () => Promise<void>) {
+    const next = (queues.current.get(chatId) ?? Promise.resolve())
+      .then(write)
+      .catch((e: Error) => {
+        toast.danger(`Couldn't save to your account: ${e.message}`);
+      });
+    queues.current.set(chatId, next);
+  }
 
   const active = useMemo(() => chats.find((c) => c.id === activeId) ?? null, [chats, activeId]);
 
@@ -48,15 +72,16 @@ export function ChatScreen({ user, theme, onToggleTheme, onLogout }: Props) {
 
   function append(chatId: string, msg: Message) {
     setChats((cs) => cs.map((c) => (c.id === chatId ? { ...c, messages: [...c.messages, msg], updatedAt: Date.now() } : c)));
+    persist(chatId, () => db.saveMessage(chatId, msg));
   }
 
-  async function ask(goal: string, chatId: string) {
+  async function ask(goal: string, chatId: string, history: Turn[]) {
     const controller = new AbortController();
     abortRef.current = controller;
     setLoading(true);
     try {
-      const { plan, demo } = await requestPlan(goal, settings, controller.signal);
-      append(chatId, { id: uid(), role: "assistant", text: "", plan, demo, createdAt: Date.now() });
+      const { plan, reply, demo } = await requestPlan(goal, settings, controller.signal, history);
+      append(chatId, { id: uid(), role: "assistant", text: reply ?? "", plan, demo, createdAt: Date.now() });
     } catch (e) {
       if ((e as Error).name === "AbortError") return;
       const message = e instanceof ApiError ? e.message : "Something went wrong. Try again.";
@@ -69,16 +94,20 @@ export function ChatScreen({ user, theme, onToggleTheme, onLogout }: Props) {
 
   function send(text: string) {
     const userMsg: Message = { id: uid(), role: "user", text, createdAt: Date.now() };
+    const history = active ? historyFor(active.messages) : [];
     let chatId = activeId;
     if (!chatId) {
       chatId = uid();
-      const chat: Chat = { id: chatId, title: titleFrom(text), messages: [userMsg], updatedAt: Date.now() };
+      const id = chatId;
+      const chat: Chat = { id, title: titleFrom(text), messages: [userMsg], updatedAt: Date.now() };
       setChats((cs) => [chat, ...cs]);
-      setActiveId(chatId);
+      setActiveId(id);
+      persist(id, () => db.createChat(id, chat.title));
+      persist(id, () => db.saveMessage(id, userMsg));
     } else {
       append(chatId, userMsg);
     }
-    void ask(text, chatId);
+    void ask(text, chatId, history);
   }
 
   function retry() {
@@ -87,12 +116,14 @@ export function ChatScreen({ user, theme, onToggleTheme, onLogout }: Props) {
     if (!lastUser) return;
     // drop the failed reply, then ask again
     setChats((cs) => cs.map((c) => (c.id === active.id ? { ...c, messages: c.messages.filter((m) => !m.error) } : c)));
-    void ask(lastUser.text, active.id);
+    const before = active.messages.slice(0, active.messages.lastIndexOf(lastUser));
+    void ask(lastUser.text, active.id, historyFor(before));
   }
 
   function deleteChat(id: string) {
     setChats((cs) => cs.filter((c) => c.id !== id));
     if (id === activeId) setActiveId(null);
+    persist(id, () => db.deleteChat(id));
     toast("Chat deleted");
   }
 
@@ -100,6 +131,7 @@ export function ChatScreen({ user, theme, onToggleTheme, onLogout }: Props) {
     <Sidebar
       user={user}
       chats={chats}
+      loadingChats={loadingChats}
       activeId={activeId}
       theme={theme}
       onNewChat={newChat}

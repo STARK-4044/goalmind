@@ -3,6 +3,7 @@ import { Alert, Button, Spinner } from "@heroui/react";
 import type { Message } from "../lib/types";
 import { LogoMark, RetryIcon } from "./icons";
 import { PlanView } from "./PlanView";
+import { RichText } from "./RichText";
 
 interface Props {
   messages: Message[];
@@ -46,7 +47,7 @@ export function MessageList({ messages, loading, onRetry }: Props) {
                   )}
                 </Alert>
               ) : (
-                <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{m.text}</p>
+                <RichText text={m.text} />
               )}
             </div>
           </div>
