@@ -180,7 +180,7 @@ def main():
     ap.add_argument("--judge", default=None, help="teacher model id; grades plans 1-5 using saved outputs")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--batch", type=int, default=16)
-    ap.add_argument("--max-new", type=int, default=700)
+    ap.add_argument("--max-new", type=int, default=900)
     args = ap.parse_args()
 
     rows = [json.loads(l) for l in open(Path(args.data) / "test.jsonl", encoding="utf-8")]

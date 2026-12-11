@@ -25,11 +25,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "distill"))
-from code_check import verify_reply  # noqa: E402
+from code_check import run_snippet, verify_reply  # noqa: E402
 from common import check_reply, clean_reply, parse_json_object, repair_plan  # noqa: E402
 from seeds import (CATEGORIES, FOLLOW_UP_KINDS, HELD_OUT, NON_GOAL_KINDS, PEOPLE, PLAN_FOLLOW_UPS,  # noqa: E402
                    PYTHON_TOPICS, STYLES, SYNTAX_HELD_OUT, SYNTAX_STYLES)
 
+GENERATOR_VERSION = 3  # bump when the data format or rules change; run_v2_on_gpu.sh rebuilds older data
 compact = lambda obj: json.dumps(obj, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
 
 # ------------------------------------------------------------------------------------------ prompts
@@ -101,20 +102,19 @@ def non_goal_prompt(kind, n):
 
 
 SYNTAX_RULES = """You write GoalMind's answers to beginner questions about Python syntax. Explain HOW THE LOGIC WORKS in
-plain, simple words, then show one tiny example and exactly what it prints. Output ONE JSON object only:
-{"message": "<the user's question>", "reply": "<answer>"}
-The reply text must follow this layout exactly (use \n for new lines inside the JSON string):
-<2 to 4 short sentences: what it is and how Python runs it, step by step, in simple words>
+plain, simple words, then give one tiny example. Answer in EXACTLY this plain-text layout (not JSON, no other text):
 
+QUESTION: <the user's question, one line>
+EXPLANATION:
+<2 to 4 short sentences: what it is and how Python runs it, step by step, in simple words>
+CODE:
 ```python
 <a complete example, 3 to 10 lines, that prints something; no input(), no imports except math or datetime>
 ```
-Output:
-```
-<exactly what the example prints>
-```
-<optional: one short tip or common mistake>
-Rules: Python 3 only. The example must run on its own exactly as written. Keep the whole reply under 900 characters."""
+TIP: <one short tip or common mistake>
+
+Rules: Python 3 only. The example must run on its own exactly as written and print its result with print().
+Do not write the output; it will be added automatically."""
 
 
 def syntax_prompt(topic, style):
@@ -122,7 +122,20 @@ def syntax_prompt(topic, style):
     return [{"role": "system", "content": SYNTAX_RULES},
             {"role": "user", "content": f"Topic: {topic}. Write a realistic user question in this style: "
                                         f"\"{question}\" (reword it naturally, any casing or small typos are fine), "
-                                        "then GoalMind's reply."}]
+                                        "then GoalMind's answer in the layout above."}]
+
+
+def parse_syntax_sections(text):
+    """Pull QUESTION / EXPLANATION / CODE / TIP out of the teacher's plain-text answer.
+    Tolerates markdown bold labels, any label casing, extra blank lines and an extra Output section."""
+    t = text.replace("**", "").replace("\r", "").strip()
+    q = re.search(r"^\s*(?:#+\s*)?QUESTION\s*:\s*(.+)$", t, flags=re.I | re.M)
+    e = re.search(r"^\s*(?:#+\s*)?EXPLANATION\s*:\s*(.*?)(?=^\s*(?:#+\s*)?CODE\s*:)", t, flags=re.I | re.M | re.S)
+    c = re.search(r"^\s*(?:#+\s*)?CODE\s*:\s*```(?:python|py)?[ \t]*\n(.*?)```", t, flags=re.I | re.M | re.S)
+    if not (q and e and c):
+        return None
+    tip = re.search(r"^\s*(?:#+\s*)?TIP\s*:\s*(.+)$", t[c.end():], flags=re.I | re.M)
+    return q.group(1).strip(), " ".join(e.group(1).split()), c.group(1).rstrip(), tip.group(1).strip() if tip else ""
 
 
 def follow_up_prompt(goal, plan, kind):
@@ -179,10 +192,11 @@ class MockTeacher:
         if last.startswith("Topic: "):
             topic = last[len("Topic: "):].split(".", 1)[0]
             n = r.randint(1, 4)
-            wrong = r.random() < 0.15  # exercise the output check
-            reply = (f"{topic} lets Python repeat or decide things step by step.\n\n```python\nfor i in range({n}):\n"
-                     f"    print(i)\n```\nOutput:\n```\n" + "\n".join(str(i) for i in range(n + wrong)) + "\n```")
-            return compact({"message": f"how does {topic} work {r.randint(1, 10**6)}", "reply": reply})
+            if r.random() < 0.1:
+                return "Sure! Here is an explanation without the required layout."  # exercise bad_format
+            code = f"for i in range({n}):\n    print(i)" if r.random() > 0.1 else "print(1/0)"  # exercise code_fails
+            return (f"QUESTION: how does {topic} work {r.randint(1, 10**6)}\nEXPLANATION:\n{topic} lets Python repeat "
+                    f"or decide things step by step.\nCODE:\n```python\n{code}\n```\nTIP: Watch the indentation.")
         if "Write the user's next message" in last:
             plan = json.loads(last.split("answered with this plan:\n", 1)[1].split("\n\n", 1)[0])
             if "FULL updated plan" in last:
@@ -208,15 +222,33 @@ def good_goal(g):
     return isinstance(g, str) and 3 <= len(g.split()) <= 45 and len(g) <= 300 and "{" not in g
 
 
+PLAN_REJECTS = Counter()
+
+
+def plan_problem(plan):
+    """Why a plan fails the quality rules (None if it passes). Counted so the log shows what to relax."""
+    if not plan:
+        return "structure"
+    if not (3 <= len(plan["tasks"]) <= 10):
+        return "task_count"
+    if len(plan["analysis"]) > 320:
+        return "analysis_long"
+    if len(plan["questions"]) > 3 or any(len(q) > 200 for q in plan["questions"]):
+        return "questions"
+    if any(len(t["title"]) > 90 for t in plan["tasks"]):
+        return "title_long"
+    if any(not 8 <= len(t["done_when"]) <= 260 for t in plan["tasks"]):
+        return "done_when_length"
+    if len(compact(plan)) > 2800:  # ~750 tokens: keeps follow-up chats under the 1536-token training limit
+        return "plan_too_long"
+    return None
+
+
 def good_plan(plan):
-    """Extra quality rules on top of repair_plan's structure checks."""
-    if not plan or not (3 <= len(plan["tasks"]) <= 10) or len(plan["analysis"]) > 240 or len(plan["questions"]) > 2:
-        return False
-    if any(len(q) > 160 for q in plan["questions"]):
-        return False
-    if len(compact(plan)) > 2200:  # ~600 tokens: keeps follow-up chats under the 1280-token training limit
-        return False
-    return all(len(t["title"]) <= 80 and 8 <= len(t["done_when"]) <= 200 for t in plan["tasks"])
+    problem = plan_problem(plan)
+    if problem:
+        PLAN_REJECTS[problem] += 1
+    return problem is None
 
 
 def near_duplicates(goals, threshold=0.8):
@@ -305,11 +337,17 @@ def main():
 
     def parse_plan(i, text):
         goal = goal_list[i][1]
-        plan = repair_plan(parse_json_object(text), goal, min_tasks=3, max_tasks=10)
+        raw = parse_json_object(text)
+        if raw is None:
+            PLAN_REJECTS["not_json"] += 1
+            return None
+        plan = repair_plan(raw, goal, min_tasks=3, max_tasks=10)
         return plan if good_plan(plan) else None
 
     plans = run_with_retry(teacher, [plan_prompt(g) for _, g in goal_list], parse_plan, 0.6, 1000, stats, "plans")
     planned = [(cat, g, p) for (cat, g), p in zip(goal_list, plans) if p]
+    stats["plan_reject_reasons"] = dict(PLAN_REJECTS)
+    print("[plans] reject reasons:", dict(PLAN_REJECTS), flush=True)
 
     # 3. non-goals -----------------------------------------------------------------------------
     ng_combos = [k for k in NON_GOAL_KINDS for _ in range(S(25))]
@@ -345,24 +383,32 @@ def main():
     code_stats = Counter()
 
     def parse_syntax(i, text):
-        obj = parse_json_object(text)
-        if not obj or not isinstance(obj.get("message"), str) or not isinstance(obj.get("reply"), str):
-            return None
-        msg, reply = " ".join(obj["message"].split()), clean_reply(obj["reply"])
-        if not msg or len(msg) > 300 or not check_reply({"reply": reply}):
+        parts = parse_syntax_sections(text)
+        if not parts:
             code_stats["bad_format"] += 1
             return None
-        has_code, runs, matches = verify_reply(reply)
-        if not has_code:
-            code_stats["no_code"] += 1
-        elif not runs:
-            code_stats["code_fails"] += 1
-        elif matches is not True:
-            code_stats["wrong_output"] += 1
-        else:
-            code_stats["verified"] += 1
-            return msg, {"reply": reply}
-        return None
+        question, explanation, code, tip = parts
+        msg = " ".join(question.split())
+        if not msg or len(msg) > 300 or not 20 <= len(explanation) <= 700:
+            code_stats["bad_format"] += 1
+            return None
+        ok, out = run_snippet(code)
+        out = out.rstrip()
+        if not ok:
+            code_stats["code_fails_or_unsafe"] += 1
+            return None
+        if not out or len(out.splitlines()) > 12 or len(out) > 400:
+            code_stats["no_or_long_output"] += 1
+            return None
+        # the printed output comes from actually running the code, so it is always correct
+        reply = f"{explanation}\n\n```python\n{code}\n```\nOutput:\n```\n{out}\n```"
+        if tip and len(tip) <= 200:
+            reply += f"\n{tip}"
+        if not check_reply({"reply": reply}) or verify_reply(reply)[2] is not True:
+            code_stats["too_long"] += 1
+            return None
+        code_stats["verified"] += 1
+        return msg, {"reply": reply}
 
     syn_raw = run_with_retry(teacher, [syntax_prompt(t, st) for t, st in syn_jobs], parse_syntax, 0.8, 700, stats, "syntax")
     stats["syntax_code_checks"] = dict(code_stats)
@@ -447,6 +493,7 @@ def main():
     for name, rows in (("train", train), ("validation", val), ("test", test)):
         stats[name] = {"total": len(rows), "by_subset": dict(Counter(r["subset"] for r in rows))}
     stats["minutes"] = round((time.time() - started) / 60, 1)
+    stats["generator_version"] = GENERATOR_VERSION
     (out / "stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")
 
     lines = ["# Sample of generated data", ""]

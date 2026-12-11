@@ -67,7 +67,7 @@ def generate(messages: list[dict]) -> str:
     prompt = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
     enc = tok(prompt, return_tensors="pt", add_special_tokens=False)
     with _generate_lock, torch.inference_mode():
-        out = model.generate(**enc, max_new_tokens=700, do_sample=False, pad_token_id=tok.eos_token_id)
+        out = model.generate(**enc, max_new_tokens=900, do_sample=False, pad_token_id=tok.eos_token_id)
     return tok.decode(out[0, enc["input_ids"].shape[1]:], skip_special_tokens=True).strip()
 
 

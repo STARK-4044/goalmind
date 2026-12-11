@@ -16,6 +16,9 @@ realistic examples, and we train small models on them.
 ## Run it on Vast
 
 **Machine:** RTX 3090, 4090 or A5000 (**24 GB** needed for the teacher), PyTorch template, **60 GB disk**.
+Disk size can't be changed after renting. On a machine with less disk, use the 4-bit teacher, which needs about
+16 GB free instead of 30: put `TEACHER=Qwen/Qwen2.5-7B-Instruct-AWQ` in front of each `bash run_v2_on_gpu.sh` command.
+The script checks free space before downloading anything.
 
 1. Upload `small_v2.zip` in Jupyter and unzip it:
    ```bash

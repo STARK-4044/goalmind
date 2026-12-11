@@ -77,14 +77,15 @@ def parse_json_object(text):
     """Parse a JSON object, tolerating extra text before or after it."""
     if not isinstance(text, str):
         return None
+    # strict=False accepts raw line breaks inside strings, which models often write in code examples
     try:
-        obj = json.loads(text)
+        obj = json.loads(text, strict=False)
     except json.JSONDecodeError:
         start, end = text.find("{"), text.rfind("}")
         if start == -1 or end <= start:
             return None
         try:
-            obj = json.loads(text[start:end + 1])
+            obj = json.loads(text[start:end + 1], strict=False)
         except json.JSONDecodeError:
             return None
     return obj if isinstance(obj, dict) else None

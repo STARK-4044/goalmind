@@ -75,7 +75,9 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "outputs" / "goalmind-small"))
     ap.add_argument("--epochs", type=float, default=3)
     ap.add_argument("--lr", type=float, default=2e-4)
-    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--batch", type=int, default=16, help="examples per step on the GPU")
+    ap.add_argument("--grad-accum", type=int, default=1,
+                    help="add up this many steps before each update (effective batch = batch x grad-accum)")
     ap.add_argument("--max-len", type=int, default=768)
     ap.add_argument("--limit", type=int, default=None, help="use only the first N train/val rows")
     ap.add_argument("--seed", type=int, default=33)
@@ -102,12 +104,13 @@ def main():
 
     cuda = torch.cuda.is_available()
     bf16 = cuda and torch.cuda.is_bf16_supported()
-    steps_per_epoch = math.ceil(len(train) / args.batch)
+    steps_per_epoch = math.ceil(len(train) / (args.batch * args.grad_accum))
     targs = TrainingArguments(
         output_dir=str(Path(args.out) / "checkpoints"),
         num_train_epochs=args.epochs, learning_rate=args.lr, lr_scheduler_type="cosine",
         warmup_steps=max(1, int(0.03 * steps_per_epoch * args.epochs)), weight_decay=0.01,
         per_device_train_batch_size=args.batch, per_device_eval_batch_size=args.batch,
+        gradient_accumulation_steps=args.grad_accum,
         eval_strategy="steps", save_strategy="steps",
         eval_steps=max(1, steps_per_epoch // 2), save_steps=max(1, steps_per_epoch // 2),
         save_total_limit=1, load_best_model_at_end=True, metric_for_best_model="eval_loss",
@@ -128,6 +131,7 @@ def main():
 
     meta = {
         "base_model": args.model, "epochs": args.epochs, "lr": args.lr, "batch": args.batch,
+        "grad_accum": args.grad_accum,
         "max_len": args.max_len, "train_examples": len(train), "val_examples": len(val),
         "train_minutes": round(minutes, 1),
         "best_eval_loss": trainer.state.best_metric,
