@@ -18,27 +18,38 @@ from transformers import (AutoModelForCausalLM, AutoTokenizer, Trainer, Training
                           set_seed)
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common import chat  # noqa: E402
+from common import chat, chat_v2  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+DATA_DIR = ROOT / "data"
+FORMAT = 1
+
+
 def load(split, limit=None):
-    rows = [json.loads(line) for line in open(ROOT / "data" / f"{split}.jsonl", encoding="utf-8")]
+    rows = [json.loads(line) for line in open(DATA_DIR / f"{split}.jsonl", encoding="utf-8")]
     return rows[:limit] if limit else rows
 
 
 def encode(tok, row, max_len):
-    goal, plan = row["messages"][0]["content"], row["messages"][1]["content"]
-    prompt = tok.apply_chat_template(chat(goal), tokenize=False, add_generation_prompt=True)
-    full = tok.apply_chat_template(chat(goal, plan), tokenize=False)
+    """Tokenize one example; only the final assistant message is trained on.
+    Returns None when the example is longer than max_len (skipped rather than cut off)."""
+    turns = row["messages"]
+    if FORMAT == 2:
+        prompt_msgs, full_msgs = chat_v2(turns[:-1]), chat_v2(turns)
+    else:
+        prompt_msgs, full_msgs = chat(turns[0]["content"]), chat(turns[0]["content"], turns[1]["content"])
+    prompt = tok.apply_chat_template(prompt_msgs, tokenize=False, add_generation_prompt=True)
+    full = tok.apply_chat_template(full_msgs, tokenize=False)
     p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
     f_ids = tok(full, add_special_tokens=False)["input_ids"]
     if f_ids[:len(p_ids)] != p_ids:
         raise ValueError("Chat template does not extend the prompt; cannot mask the prompt tokens")
-    f_ids = f_ids[:max_len]
+    if len(f_ids) > max_len:
+        return None
     labels = [-100] * len(p_ids) + f_ids[len(p_ids):]
-    return {"input_ids": f_ids, "labels": labels[:len(f_ids)]}
+    return {"input_ids": f_ids, "labels": labels}
 
 
 class Collator:
@@ -68,7 +79,12 @@ def main():
     ap.add_argument("--max-len", type=int, default=768)
     ap.add_argument("--limit", type=int, default=None, help="use only the first N train/val rows")
     ap.add_argument("--seed", type=int, default=33)
+    ap.add_argument("--data", default=str(ROOT / "data"), help="folder with train/validation .jsonl")
+    ap.add_argument("--format", type=int, default=1, choices=[1, 2],
+                    help="1 = goal->plan (data/), 2 = plans, replies and follow-ups (data_v2/)")
     args = ap.parse_args()
+    global DATA_DIR, FORMAT
+    DATA_DIR, FORMAT = Path(args.data), args.format
     set_seed(args.seed)
 
     tok = AutoTokenizer.from_pretrained(args.model)
@@ -76,12 +92,13 @@ def main():
         tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(args.model)
 
-    train = [encode(tok, r, args.max_len) for r in load("train", args.limit)]
-    val = [encode(tok, r, args.max_len) for r in load("validation", args.limit and max(4, args.limit // 5))]
+    train_rows, val_rows = load("train", args.limit), load("validation", args.limit and max(4, args.limit // 5))
+    train = [x for x in (encode(tok, r, args.max_len) for r in train_rows) if x]
+    val = [x for x in (encode(tok, r, args.max_len) for r in val_rows) if x]
+    skipped = len(train_rows) - len(train) + len(val_rows) - len(val)
     lengths = sorted(len(x["input_ids"]) for x in train)
-    truncated = sum(1 for r in train if len(r["input_ids"]) >= args.max_len)
     print(f"train {len(train)} / val {len(val)} examples; tokens median {lengths[len(lengths) // 2]}, "
-          f"max {lengths[-1]}; truncated {truncated}")
+          f"max {lengths[-1]}; skipped as too long (> {args.max_len}): {skipped}")
 
     cuda = torch.cuda.is_available()
     bf16 = cuda and torch.cuda.is_bf16_supported()
@@ -105,6 +122,9 @@ def main():
     minutes = (time.time() - started) / 60
     trainer.save_model(args.out)
     tok.save_pretrained(args.out)
+    # tells server.py which prompt format this model was trained with
+    (Path(args.out) / "goalmind_format.json").write_text(
+        json.dumps({"format": FORMAT, "history": FORMAT == 2, "base_model": args.model}), encoding="utf-8")
 
     meta = {
         "base_model": args.model, "epochs": args.epochs, "lr": args.lr, "batch": args.batch,
