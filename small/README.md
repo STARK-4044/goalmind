@@ -39,7 +39,7 @@ The test set has 100 goals on subjects seen in training and 100 on **held-out su
 
 ## Option 1: Kaggle, free (recommended)
 
-1. Zip this `small` folder.
+1. Zip this `small` folder. From the repository root: `git archive -o small.zip HEAD small` (tracked files only, so no `.venv` or `outputs`).
 2. On kaggle.com: **Create → New Notebook**. In the right panel set **Accelerator → GPU T4 x2** (or P100) and turn **Internet** on. Internet requires a phone-verified account.
 3. **Add Input → Upload → New Dataset**, then upload the zip.
 4. In a cell:

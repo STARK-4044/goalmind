@@ -1,0 +1,207 @@
+{
+  "teacher": "Qwen/Qwen2.5-7B-Instruct",
+  "stages": {
+    "goals": {
+      "requested": 1692,
+      "ok": 1683
+    },
+    "plans": {
+      "requested": 9589,
+      "ok": 9513
+    },
+    "non_goals": {
+      "requested": 250,
+      "ok": 247
+    },
+    "syntax": {
+      "requested": 1056,
+      "ok": 956
+    },
+    "follow_ups": {
+      "requested": 2000,
+      "ok": 1506
+    }
+  },
+  "rejected_examples": {
+    "goals": [
+      "{\"goals\": [\"build out user profile pages with bio editor by end of week, might need to look into using tailwind css for styling\", \"integrate emoji reactions for posts by next tuesday, gotta find a library that supports multiple platforms\", \"set up a discussion board for new users on the forum by mon day, probably need to install and configure a third-party plugin\", \"launch a feature request sectio",
+      "{\"goals\": [\"I need to plan my final project on building an offline-first mobile app. I want to research various databases that can be used offline, like Room for Android and Core Data for iOS. By next Monday, I should finalize the choice and write a short proposal for my advisor.\", \n\"I have to design the user interface for my offline-first mobile app. I should use Figma for creating the UI mockups",
+      "{\n  \"goals\": [\n    \"I want to create a budget utility app by March 15th that helps users track their expenses and income. I need the app to have a dashboard showing monthly summaries and a chart displaying spending trends. I plan to use the Flutter framework for development and set a budget of $500 for designing the user interface.\",\n    \"I need to develop a simple weather utility app by the end o",
+      "{\"goals\": [\"I need to develop a prototype for my mobile app project by next Friday. I plan to use React Native for the front-end and Firebase for the backend. I need help creating the database schema and integrating offline functionality using Workbox. Can you assist before the deadline?\", \n\"I want to finish my app that syncs data offline and sends it to the server once online. The app should allo",
+      "{\"goals\": [\"I need to book a ticket for an internship interview at Synthesis Labs, which is happening on the 15th. Can you check if BusShack has any available seats and book one for 10am?\", \"I have to find a study group for my upcoming economics exam on the 20th. The group should meet thrice a week. Could you search for active groups on Meetup and suggest some that fit my schedule?\", \"I'm planning",
+      "{\"goals\": [\"Build a weather utility app using React Native, finish prototype by end of next month, need to set up expo account first\", \"Implement payment gateway integration in my calendar management app, should be done within 3 weeks, check Stripe API docs\", \"Create a social media analytics app using Flutter, aim to have first version ready by April 15th, signup for Firebase services\", \"Design a ",
+      "{\n  \"goals\": [\n    \"I need to create a Python script to automate the generation of monthly sales reports by next Friday. I plan to use pandas and matplotlib for data manipulation and visualization, and I need to have a meeting with the professor at IIT Delhi on Thursday afternoon to discuss the requirements.\",\n    \"I am aiming to develop a script that automates email sending for an online course r",
+      "{\"goals\": [\"update my todo list to useIFTTTtoautomateemailremindersforexpiringmedsnextmonth\", \"set upcronjobsonmynewraspberrypi4todailyupdateawebsite\", \"makeaspreadsheetonlibreofficetoschedulehomeimprovementtasksnextyear\", \"installbitcoindsontosellcryptocurrencieswhenmarketpeaksnextmonth\", \"learnhowtousethatfreshinstallofpython3onmacbooktoplotdatafromfitnesswatch\", \"configureautomationsinhomeassis",
+      "{\"goals\": [\"set up webhooks for mailchimp to update google calendar with newsletter subs every wed, need docs, youtube for guide\", \"integrate weatherbit api to automatically plan outdoor play for kiddo based on temp, rain prob next week\", \"make api call to find 3 free afternoons for park visit by next mon, check out local playgrounds\", \"create a timetable api for library and picnics with juliets d",
+      "{\"goals\": [\"I need to set up a payment gateway for my school's online fee collection. I plan to use Razorpay for this. Can the app help me integrate it with our backend within the next week? Also, can you add a feature to send automatic payment reminders to parents via email?\", \"I'm trying to integrate Stripe into our school's payment system to allow online payments for fees and other charges. The",
+      "{\"goals\": [\"I want to design a REST API for a project that manages student records. The API should have endpoints to add, update, delete, and list student information. I need to learn about API design patterns and then set up a Flask backend by next Monday. I also have to integrate this API with our university's student database by the end of this month.\", \"I need to build a backend using Express.",
+      "{\"goals\": [\"I want to learn the basics of REST APIs by the end of next month. I plan to use the free course on Coursera called 'Introduction to REST APIs' which starts on April 5th. Can the app suggest me resources to practice building and testing REST APIs?\", \"I need to know about tools to manage my backend services. Could you help me find a tool to monitor and log REST API requests? My college p",
+      "{\n  \"goals\": [\n    \"I want to learn how to fine-tune a machine learning model using TensorFlow by next Friday. My budget is $500 and I need to complete this project by April 15th to present it at the local tech meet-up. Can you help me plan out the necessary steps and recommend resources for learning about it?\",\n    \"In two weeks, I need to be able to fine-tune an existing AI model for image recog",
+      "{\"goals\": [\"I need to finalize a computer vision project on AI and machine learning for my grade 7 class by June 15. I am looking to budget $500 for OpenCV tools and services. Can you help me schedule a step-by-step plan for gathering data, training models, and testing the application?\", \n\"By the end of April, I want to conduct a comprehensive project on AI and machine learning using computer visi",
+      "{\"goals\": [\"I need to complete a survey analysis for the feedback received from the recent user survey by the end of this week. I will use Tableau for this task, and I am allocated a budget of $500 for any additional data sources I might need. Please have all necessary data and raw survey responses ready by tomorrow to start the analysis.\", \n\"I want to conduct a detailed analysis of the employee s"
+    ],
+    "plans": [
+      "{\"goal\":\"Create 8 projects to add to my web app portfolio, with at least 3 of them showcasing machine learning applications\",\"analysis\":\"Develop a diverse portfolio with a focus on machine learning projects to enhance web app portfolio.\",\"questions\":[\"What specific types of machine learning applications would you like to showcase?\",\"What technologies or frameworks should be used for the projects?\"",
+      "{\"goal\":\"can you add a feature to my planner to remind me to write project updates every Friday at 4 pm\",\"analysis\":\"Set up a recurring reminder for writing project updates on Fridays at 4 pm.\",\"questions\":[],\"tasks\":[{\"id\":\"t1\",\"title\":\"Set up a recurring weekly reminder\",\"depends_on\":[],\"done_when\":\"A reminder is set to trigger every Friday at 4 pm.\"}]}",
+      "{\"goal\":\"Start a freelance portfolio website using WordPress, purchase domain and hosting from Hostinger, and set up basic SEO within the next two weeks\",\"analysis\":\"Ensure the website is live with a domain and hosting, and basic SEO is set up to improve visibility.\",\"questions\":[\"What is the desired domain name for the portfolio website?\",\"What specific SEO elements need to be set up (e.g., meta ",
+      "{\"goal\":\"How do I schedule regular updates and promotions for my car repair service site on WordPress to attract more local customers over the next month?\",\"analysis\":\"Create and schedule regular content updates and promotions to engage local customers and attract new ones over the next month.\",\"questions\":[\"What specific promotions or discounts will be offered during this period?\", \"Who is the ta",
+      "{\"goal\":\"Help me schedule all the tasks required to host our booking system web app, from domain registration to hosting setup, and ensure it’s done by the end of this month.\",\"analysis\":\"A detailed plan for setting up a web app, including domain registration, hosting, and deployment, all within a specific timeframe.\",\"questions\":[\"What is the deadline for the web app to be fully functional?\", \"Wh",
+      "{\"goal\":\"how do i create an e-commerce store to sell handcrafted products using Shopify and list 10 unique items by June 1st\",\"analysis\":\"Set up a Shopify store and list 10 unique handcrafted products with detailed descriptions and images by June 1st.\",\"questions\":[\"What are the 10 unique handcrafted products to list?\",\"What are the categories or types of handcrafted products?\",\"Do you have the im",
+      "{\"goal\":\"build a personalized project tracker in webflow with due dates and task lists by the 15th\",\"analysis\":\"Create a functional web application with specific features, ensuring it is completed by the 15th deadline.\",\"questions\":[\"What specific projects will the tracker manage?\", \"Do you need any specific integrations or features (e.g., email notifications, collaboration)?\",\"What is the expecte",
+      "{\"goal\":\"create a budget planner app similar to mint but with custom expense categories, finish design in sketch by next month\",\"analysis\":\"Design a budget planner app with custom expense categories and finalize the design in a sketch by the end of next month.\",\"questions\":[\"What is the target platform for the app (iOS, Android, web)?\",\"Are there any specific custom expense categories that need to",
+      "{\"goal\":\"Implement a customer review system on my website to encourage ratings and testimonials, aiming to have at least 50 reviews within the first quarter.\",\"analysis\":\"Develop a user-friendly review system that incentivizes customers to submit reviews and track progress towards the goal of 50 reviews.\",\"questions\":[\"What is the deadline for the first quarter?\", \"What platform or tool will be us",
+      "{\"goal\":\"How do I set up a regular feedback loop with our users to gather insights on how to improve our web app community forum?\",\"analysis\":\"Establish a consistent method for collecting user feedback to enhance the community forum.\",\"questions\":[\"How often should we gather feedback? (e.g., weekly, bi-weekly, monthly)?\",\"What channels should we use to collect feedback? (e.g., surveys, in-app noti",
+      "{\"goal\":\"draft business plan draft next week\",\"analysis\":\"Create a preliminary business plan with key sections and supporting details.\",\"questions\":[],\"tasks\":[{\"id\":\"t1\",\"title\":\"Define business idea and scope\",\"depends_on\":[],\"done_when\":\"A clear description of the business idea and its scope is written down.\"},{\"id\":\"t2\",\"title\":\"Research market and target audience\",\"depends_on\":[],\"done_when\":",
+      "{\"goal\":\"How do I use Canva to design a professional logo and banner for my small business site within the next two weeks?\",\"analysis\":\"Create a professional logo and banner using Canva, ensuring they are completed within two weeks.\",\"questions\":[\"What is the specific theme or style for the logo and banner?\", \"What are the dimensions required for the banner?\", \"Do you have any color schemes or fon",
+      "{\"goal\":\"i want to organize a series of training sessions for our development team on new UI/UX tools to improve the booking system's usability, starting in two weeks\",\"analysis\":\"Coordinate a training schedule and prepare materials for the development team.\",\"questions\":[\"What specific UI/UX tools will be covered?\", \"How many training sessions are needed?\", \"What is the estimated duration of each",
+      "{\"goal\":\"i want to build a web app portfolio for my photography business that not only displays my best images but also allows clients to contact me and schedule sessions online, making sure it’s fully responsive and user-friendly by the end of the month.\",\"analysis\":\"Create a responsive web portfolio with contact and booking functionality, ensuring it is user-friendly and completed within a month",
+      "{\"goal\":\"develop a personal note-taking tool where i can organize notes by project, add reminders, and sync across devices. release beta version in 2 weeks\",\"analysis\":\"Create a basic note-taking app with project organization, reminders, and local sync; focus on the core features first.\",\"questions\":[\"What is the preferred local storage format (e.g., JSON, YAML)?\",\"What is the preferred reminder f"
+    ],
+    "non_goals": [
+      "{\"items\": [{\"message\": \"can you explin what a for loop is?\", \"reply\": \"Sure! A for loop in Python is a way to repeat a block of code for each item in a list or collection. Want a step-by-step plan to understand for loops? Try: learn about for loops in Python this week.\"}, {\"message\": \"what's a function again in code?\" \" \", \"reply\": \"A function in code is like a mini-program inside a program. It do",
+      "{\"items\": [{\"message\": \"can u explain what a for loop is in simple terms?\", \"reply\": \"Sure! A for loop lets you repeat a task for each item in a list or sequence. Try: 'explain for loop in Python'}\"], {\"message\": \"I need help with list comprehensions. can you make it simple?\", \"reply\": \"Of course! List comprehensions let you create lists with less code. Try: 'explain list comprehensions in simple ",
+      "{\"items\": [{\"message\": \"can you explane what a loop is in python\", \"reply\": \"Sure! A loop in Python repeats a block of code until a certain condition is met. Try: 'write a loop that prints numbers from 1 to 5'.\"}, {\"message\": \"what is a list in python again?\" \"!\", \"reply\": \"A list in Python is an ordered collection of items. It can hold any type of data. Need a plan to learn more? Try: 'create a l",
+      "{\"items\": [{\"message\": \"what is 23456789012345678901234567890 * 98765432109876543210987654321\", \"reply\": {\"reply\": \"This is a multiplication problem. Let's break it down into steps to solve it. Try: calculate the product of these two large numbers this week.\"}}, {\"message\": \"solve x^2 + 4x + 4 = 0\", \"reply\": {\"reply\": \"This is a quadratic equation. Let's solve it step by step. Try: solve this quad",
+      "{\n  \"items\": [\n    {\n      \"message\": \"what is 2^3?\",\n      \"reply\": {\"reply\": \"The answer is 8. If you need a plan to improve your math skills, try: practice exponent problems daily for a week.\"}\n    },\n    {\n      \"message\": \"whAt is 4! ?\",\n      \"reply\": {\"reply\": \"The answer is 24. Want to learn more about factorials? Try: understand factorials and their applications in combinatorics this week",
+      "{\n  \"items\": [\n    {\n      \"message\": \"can you tell me what is 25 * 13?\",\n      \"reply\": {\"reply\": \"Sure! 25 * 13 = 325. If you need a step to understand how to calculate it, let me know!\"}\n    },\n    {\n      \"message\": \"whats 22 + 18?\",\n      \"reply\": {\"reply\": \"22 + 18 = 40. If you'd like to see how to add these numbers step by step, feel free to ask!\"}\n    },\n    {\n      \"message\": \"what's the ",
+      "{\n  \"items\": [\n    {\n      \"message\": \"what is 2^5?\",\n      \"reply\": {\"reply\": \"This is a math question. Try: what is the result of 2 raised to the power of 5?\"}\n    },\n    {\n      \"message\": \"can u help me find the area of a circle with radius 7?\",\n      \"reply\": {\"reply\": \"Sure! This is a math question. Try: find the area of a circle with radius 7.\"}\n    },\n    {\n      \"message\": \"What is the sq",
+      "{\"items\": [{\"message\": \"what laptop shld i b\\_hint\", \"reply\": \"Could you tell me your budget and the main tasks you'll use the laptop for? Then, I can help you choose the best laptop for your needs.\"}, {\"message\": \"which is the best laptop for gaming in 2023?\", \"reply\": \"To recommend the best laptop for gaming, I need to know your budget. Different models perform best at different price points.\"},",
+      "{\"items\": [{\"message\": \"which laptop should i by for 1000$\", \"reply\": \"Let's focus on your goal: 'find a good laptop under $1000 for myself'. We can research together!\"}, {\"message\": \"What laptop to buy urgentlY?\" \"reply\": \"Your goal seems to be: 'quickly find an excellent laptop'. We can look at top models in your budget.\"}, {\"message\": \"can i get a recmmendation for a gaming laptop?\" \"reply\": \"S",
+      "{\"items\": [{\"message\": \"wtf\", \"reply\": \"I'm here to help with goals. Could you share a clear goal you'd like to achieve, like 'learn recursion in Python this week'? \"}, {\"message\": \"5\", \"reply\": \"Let's turn that into a goal. How about 'learn about for loops in Python next hour'? \"}, {\"message\": \"python\", \"reply\": \"That's great! What specific goal are you aiming for with Python? For example, 'write",
+      "{\"items\": [{\"message\": \"translate this to french: The quick brown fox jumps over the lazy dog.\", \"reply\": {\"reply\": \"I can help with that! Try: translate the quick brown fox jumps over the lazy dog into french.\"}}, {\"message\": \"summarize this for me: Python is an interpreted, high-level, general-purpose programming language.\", \"reply\": {\"reply\": \"Sure! How about: give me a short summary of what py",
+      "{\"items\": [{\"message\": \"translate this into french: 'I love programming in python.'\", \"reply\": '\"I love programming in python.\" can be translated to French as \"Aime programming en python.\" Try: translate \"I love programming in python\" to French.'}, {\"message\": \"summarize the article i just read about artificial intelligence\", \"reply\": \"Sure, to summarize an article about artificial intelligence, t",
+      "{\"items\": [{\"message\": \"translate this into french: la nuit est montee sur la terre.\", \"reply\": {\"reply\": \"Sure, I can help with that. The translated sentence is: 'la nuit est montée sur la terre.' How can I assist you further with translations?\"}}, {\"message\": \"sum up this paragraph in one line: the quick brown fox jumps over the lazy dog.\", \"reply\": {\"reply\": \"It's a sentence about a fox jumping",
+      "{\"items\": [{\"message\": \"can you translate this into german please?\", \"reply\": \"I can help translate text, but GoalMind focuses on generating plans. If you want to translate 'hello world' into German, try: translate 'hello world' into german.\"}, {\"message\": \"summarize this article for me lol\", \"reply\": \"GoalMind is best for creating plans. To get a summary, try: create a summary of the Python docum",
+      "{\"items\": [{\"message\": \"translate this to french: l'oiseau volait haut dans le ciel.\", \"reply\": \"{\\\"reply\\\": \\\"I can help you plan how to learn translation, but not translate text directly. Try: plan to learn basic French vocabulary and phrases this week.\\\"}\"}], [\"summarize this for me: the benefits of exercise are well known but often forgotten.\", \"reply\": \"{\\\"reply\\\": \\\"Let's break down your goa"
+    ],
+    "syntax": [
+      "QUESTION: what is the difference between a variable and a constant in python?\nEXPLANATION:\nA variable is like a box where you can store different values that can change. A constant is also a box, but once you put something in it, it stays there and can't be changed. When you assign a value to a variable or constant, Python remembers it for later use.\nCODE:\n```python\nradius = 5  # variable: we can ",
+      "QUESTION: when should i use variables and assignment?\nEXPLANATION:\nVariables and assignment are used to store values that you might need to use later in your program. You should use them when you have a piece of data (like a number or a string) that you want to reuse or manipulate throughout your code. For example, if you need to perform multiple calculations with the same value, you can assign it",
+      "QUESTION: what are int, float, and str in python?\nEXPLANATION:\nIn Python, `int` stands for integer, a whole number like 1, 2, 3. `float` is a number with a decimal point, like 1.5 or 2.0. `str` means string, which is a sequence of characters, like \"hello\".\nCODE:\n```python\nprint(42          # int example\nprint(3.14        # float example\nprint('hello')    # str example\n```\nTIP: Remember to close al",
+      "QUESTION: how do i use type conversion with int() and str() in python, give a small example\nEXPLANATION:\nThe `int()` function converts a value to an integer, while `str()` converts a value to a string. Python runs these functions to change the data type of a variable or literal.\nCODE:\n```python\nage = int(input('Enter your age: '))  # Convert input string to integer\nmessage = f'You are {age} years ",
+      "QUESTION: python input() and print() example\nEXPLANATION:\nThis example shows how to get user input and then print it back. Python runs the input() function to wait for the user to type something and press enter, then the print() function to display the entered text.\nCODE:\n```python\nuser_name = input('What is your name? ')\nprint(f'Hello, {user_name}!')\n```\nTIP: Always use a prompt in the input() fu",
+      "QUESTION: i dont understand input() and print()\nEXPLANATION:\n`input()` lets the program pause and wait for the user to type something, then it stores what the user typed. `print()` shows text or values on the screen. Together, they let you interact with your program. For example, you can ask the user a question and then tell them an answer.\nCODE:\n```python\nname = input('what is your name? ')\nprint",
+      "QUESTION: how does input() and print() work in python\nEXPLANATION:\n`input()` waits for you to type something and hit enter, then it captures what you typed. `print()` takes what you give it and shows it on the screen. Python runs them one after the other.\nCODE:\n```python\nname = input('What is your name? ')\nprint(f'Hello, {name}!')\n```\nTIP: Remember that `input()` always gets text, so you might nee",
+      "QUESTION: when should i use input() and print()?\nEXPLANATION:\nUse `print()` to display output on the screen, like showing results or messages. Use `input()` to get information from the user, such as their name or a number. Both are fundamental for basic interactive programs.\nCODE:\n```python\nname = input('What is your name? ')\nprint(f'Hello, {name}! Welcome to Python.')\n```\nTIP: Remember, `input()`",
+      "QUESTION: how do i use input() and print() in python, give a small example\nEXPLANATION:\n`input()` waits for you to type something and hit enter, which it then reads. `print()` takes whatever you give it and displays it on the screen. Together, you can ask the user for information and then show them something.\nCODE:\n```python\nname = input('What is your name? ')\nprint(f'Hello, {name}!')\n```\nTIP: Alw",
+      "QUESTION: how does input() and print() work in python\nEXPLANATION:\n`input()` waits for you to type something and press enter, then it stores what you typed. `print()` takes what you give it and shows it on the screen.\nCODE:\n```python\nname = input('Enter your name: ')\nprint(f'Hello, {name}!')\n```\nTIP: Always provide a clear prompt in `input()` to guide the user on what to enter.",
+      "QUESTION: what is the syntax of input() and print() in python\nEXPLANATION:\n`input()` waits for the user to type something and press enter. `print()` displays text on the screen. Together, they let you get input from users and show output.\nCODE:\n```python\nname = input('what is your name? ')\nprint(f'hello, {name}!')\n```\nTIP: Always put a message inside `input()` to guide the user on what to type.",
+      "QUESTION: how do i use input() and print() in python, give a small example\nEXPLANATION:\nThe `input()` function waits for the user to type something and press enter. The `print()` function outputs text to the screen. Together, they allow you to get user input and display it.\nCODE:\n```python\nname = input('What is your name? ')\nprint(f'Hello, {name}!')\n```\nTIP: Always use a prompt string in `input()`",
+      "QUESTION: what is the syntax of input() and print() in python\nEXPLANATION:\n`input()` waits for the user to type something and hit enter, then it returns what they typed as a string. `print()` takes something and shows it on the screen. Both functions work together to get input and show output.\nCODE:\n```python\nname = input('What is your name? ')\nprint(f'Hello, {name}!')\n```\nTIP: Remember `input()` ",
+      "QUESTION: how does input() and print() work in python\nEXPLANATION:\n`input()` waits for the user to type something and press enter, then returns what they typed as a string. `print()` takes that string and displays it on the screen. Together, they allow simple interaction between the program and the user.\nCODE:\n```python\nname = input('What is your name? ')\nprint(f'Hello, {name}!')\n```\nTIP: Always u",
+      "QUESTION: explain input() and print() in simple terms\nEXPLANATION:\n`input()` lets the user type something in and hit enter, and Python saves what they typed. `print()` shows text or values on the screen. \nCODE:\n```python\nname = input('What is your name? ')\nprint(f'Hello, {name}!')\n```\nTIP: Always give clear instructions in `input()` messages so users know what to type."
+    ],
+    "follow_ups": [
+      "{\"message\": \"For the sales meeting, we should focus on response rates and customer satisfaction scores.\", \"response\": {\"goal\": \"How do I import and analyze survey results from SurveyMonkey for my quarterly sales meeting?\", \"analysis\": \"Extract and summarize key data from SurveyMonkey to inform the sales meeting.\", \"questions\": [\"Is there a specific format or tool preferred for presenting the analy",
+      "{\"message\": \"I need to finish by next Friday, can you make the schedule tighter?\", \"response\": {\"goal\": \"help me plan a bread-baking schedule over the next week, including when to purchase flour from the local store and what time to start mixing the dough each day\", \"analysis\": \"Coordinate shopping and baking times to ensure fresh ingredients and consistent baking schedule within a tight deadline.",
+      "{\"message\": \"Can it be simpler? Maybe just focus on setting up the routine and getting the journal?\", \"response\": {\"goal\": \"make a goal to go to the gym twice a week starting next month, tracking progress with a fitness journal\", \"analysis\": \"Establish a regular gym routine and document progress for motivation and improvement.\", \"questions\": [], \"tasks\": [{\"id\": \"t1\", \"title\": \"Set a start date fo",
+      "{\"message\": \"I need to set this up by next week. Can you make it quicker?\", \"response\": {\"goal\": \"How do I set up a classifier to categorize inventory items by vendor and lead time for better stock management?\", \"analysis\": \"Develop a machine learning model to classify inventory items based on vendor and lead time attributes.\", \"questions\": [\"What is the source of the inventory data?\", \"What is th",
+      "{\"message\": \"That seems like a lot of work. Can you give me a simpler plan to just find the main equipment needed and its price range?\", \"response\": {\"goal\": \"Plannin' t' turn m' garage in a work out room. Research equipmnt required, price ranges.\", \"analysis\": \"Determine the necessary equipment and its price ranges for converting a garage into a workout room.\", \"questions\": [\"What is the size of ",
+      "{\"message\": \"I have to leave for soccer practice at 6pm on Tuesday and Wednesday. Can you make the plan shorter?\", \"response\": {\"goal\": \"sleep 7.5 hrs with new white noise gadget but with soccer practice moved to 7pm on tues, wed i gotta plan around that\", \"analysis\": \"Ensure enough sleep time is allocated while accommodating soccer practice schedule.\", \"questions\": [\"When is soccer practice on ot",
+      "{\"message\": \"The photo management software will handle around 500 users and 100,000 photos initially.\", \"response\": {\"goal\": \"configure and test our new postgres database for our family's photo management software, need to do this by next week\", \"analysis\": \"Ensure the database is properly set up and can support the photo management software's requirements within the given timeframe.\", \"questions\"",
+      "{\"message\": \"Can you add a step to check if the bread is done before baking?\", \"response\": {\"goal\": \"I need help planning to bake some garlic bread tomorrow evening. I have a yeast packet and some garlic but need advice on the rest of the ingredients. Let's get started by 4 PM so I can bake it and have it ready for dinner.\", \"analysis\": \"Plan the ingredients and steps for baking garlic bread, ensu",
+      "{\"message\": \"Do we need to include a step for creating an editorial calendar for these posts?\", \"response\": {\"goal\": \"I want to publish 5 blog posts on our official website about cooking tips and tricks every month for the next quarter. Let's use Buzzsumo to research trending topics in the culinary niche and Grammarly to ensure the posts are well-written.\", \"analysis\": \"Identify trending topics, w",
+      "{\"message\": \"Can I skip creating a Quizlet set for now and focus on completing the assignments first?\",\n \"response\": {\"goal\": \"I need to finish all the assignments for my thermodynamics class by the end of the month and use the Quizlet app to prepare for the upcoming midterm exam.\", \"analysis\": \"Prioritize assignments and create a study plan with Quizlet for the exam.\", \"questions\": [\"What is the ",
+      "{\"message\": \"I only have 2 weeks left to study, can you adjust the plan?\", \"response\": {\"goal\": \"get cert in 3 mo using canva and lynda, start ch 1 next tue\", \"analysis\": \"Complete a certification course in 3 months using Canva and Lynda, starting the first chapter next Tuesday, with a tight deadline of 2 weeks left.\", \"questions\": [\"What is the name of the certification course?\", \"What is the tot",
+      "{\"message\": \"Can I skip the step where I need to notify relevant parties about the study sessions? I can handle that myself later.\", \"response\": {\"goal\": \"To prepare for the upcoming business workshop, I need to schedule weekly study sessions to review inventory management strategies. I will use Google Calendar to block out these hours and ensure I don't have other commitments.\", \"analysis\": \"Bloc",
+      "{\"message\": \"Can we use a different type of transition strip that's easier to install?\", \"response\": {\"goal\": \"Install a new hardwood floor in the main living area, including a transition to the existing carpet in the adjacent dining room, with an estimate of 5 days and a delivery of materials on September 25, 2023.\", \"analysis\": \"Coordinate material delivery, installation, and finishing to ensure",
+      "{\"message\": \"The dinner time is typically around 7 PM.\", \"response\": {\"goal\": \"I need help planning to bake some garlic bread tomorrow evening. I have a yeast packet and some garlic but need advice on the rest of the ingredients. Let's get started by 4 PM so I can bake it and have it ready for dinner.\", \"analysis\": \"Plan the ingredients and steps for baking garlic bread, ensuring it is ready by di",
+      "{\"message\": \"The target audience for baking courses is often home bakers and enthusiasts, ranging from beginners to advanced levels.\", \"response\": {\"goal\": \"My aim is to build an online course on baking. The assistant has to advise me on which platform to use, help me design the course content and suggest effective strategies for marketing it online.\", \"analysis\": \"Select a platform, design the co"
+    ]
+  },
+  "goals_after_dedupe": {
+    "web app": 435,
+    "mobile app": 428,
+    "small coding project": 420,
+    "backend and APIs": 422,
+    "AI and machine learning": 430,
+    "data analysis": 426,
+    "learning a programming skill": 427,
+    "exam and course preparation": 424,
+    "language and music learning": 405,
+    "career and job search": 425,
+    "freelancing and side income": 443,
+    "starting a business": 434,
+    "content creation": 423,
+    "writing projects": 445,
+    "research project": 427,
+    "college and final-year project": 426,
+    "IoT and electronics": 430,
+    "fitness and healthy habits": 385,
+    "cooking and meal planning": 419,
+    "personal productivity": 415,
+    "events and trips": 418,
+    "home and moving": 442,
+    "gardening": 79,
+    "volunteering and community": 83,
+    "photography and video": 78
+  },
+  "plan_reject_reasons": {
+    "not_json": 365,
+    "structure": 194,
+    "title_long": 4,
+    "done_when_length": 1
+  },
+  "syntax_code_checks": {
+    "verified": 956,
+    "code_fails_or_unsafe": 201,
+    "bad_format": 35,
+    "no_or_long_output": 5,
+    "too_long": 11
+  },
+  "train": {
+    "total": 11444,
+    "by_subset": {
+      "seen_category": 8825,
+      "non_goal": 999,
+      "follow_up:explain_step": 204,
+      "follow_up:shorter": 137,
+      "syntax": 277,
+      "follow_up:remove": 168,
+      "follow_up:deadline": 88,
+      "follow_up:add": 150,
+      "follow_up:change_tool": 158,
+      "follow_up:code": 204,
+      "follow_up:thanks": 199,
+      "follow_up:answer_question": 35
+    }
+  },
+  "validation": {
+    "total": 467,
+    "by_subset": {
+      "seen_category": 300,
+      "non_goal": 60,
+      "syntax": 40,
+      "follow_up:code": 11,
+      "follow_up:add": 10,
+      "follow_up:explain_step": 11,
+      "follow_up:remove": 8,
+      "follow_up:change_tool": 11,
+      "follow_up:thanks": 8,
+      "follow_up:shorter": 6,
+      "follow_up:deadline": 2
+    }
+  },
+  "test": {
+    "total": 580,
+    "by_subset": {
+      "held_out_category": 150,
+      "seen_category": 150,
+      "non_goal": 100,
+      "syntax_held_out": 24,
+      "syntax": 60,
+      "follow_up:explain_step": 21,
+      "follow_up:thanks": 16,
+      "follow_up:add": 11,
+      "follow_up:deadline": 4,
+      "follow_up:code": 12,
+      "follow_up:shorter": 14,
+      "follow_up:change_tool": 8,
+      "follow_up:answer_question": 2,
+      "follow_up:remove": 8
+    }
+  },
+  "minutes": 50.7,
+  "generator_version": 4,
+  "scale": 1.0
+}

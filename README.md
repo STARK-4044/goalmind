@@ -36,7 +36,7 @@ Training needs an NVIDIA GPU; a free Kaggle or Colab T4 is enough. On the GPU ma
 bash run_on_gpu.sh
 ```
 
-That one command installs packages, validates the data, trains, evaluates against the untrained base model, tries one goal, and packs everything into `goalmind-small-results.tgz`. Step-by-step instructions for Kaggle, Colab, Vast.ai and RunPod are in [small/README.md](small/README.md). To train on Camber, upload `small.zip` and follow [`goalmind_camber.ipynb`](goalmind_camber.ipynb).
+That one command installs packages, validates the data, trains, evaluates against the untrained base model, tries one goal, and packs everything into `goalmind-small-results.tgz`. Step-by-step instructions for Kaggle, Colab, Vast.ai and RunPod are in [small/README.md](small/README.md). To train on Camber, build the upload bundle with `git archive -o small.zip HEAD small`, upload it and follow [`goalmind_camber.ipynb`](goalmind_camber.ipynb).
 
 Once trained, try it on your own goal:
 
@@ -49,48 +49,15 @@ python small/scripts/predict.py "Build a recipe manager web app and deploy it"
 | Path | Purpose |
 | --- | --- |
 | `small/` | **Main model:** SmolLM2-135M data, training, evaluation and prediction |
-| `small.zip`, `goalmind_camber.ipynb` | Upload bundle and notebook for training on Camber |
+| `goalmind_camber.ipynb` | Notebook for training on Camber |
 | `frontend/` | Web UI (React + HeroUI) |
-| `docs/` | Model card and UI screenshots |
-| `backend/` | FastAPI inference service (still loads the legacy Qwen model, see below) |
-| `scripts/`, `configs/`, `dataset/`, `models/`, `evaluations/`, `experiments/`, `logs/`, `reports/` | Legacy Qwen2.5-3B pipeline |
+| `docs/` | UI screenshots |
+| `TRAINING_ARCHITECTURE.md` | How v1 and v2 were built and trained, with results |
 
-## Legacy: GoalMind-3B (Qwen2.5-3B-Instruct)
+## History
 
-The project started with **Qwen2.5-3B-Instruct** adapted with QLoRA. That pipeline is still in the repository but is no longer the main model: it needs a 16–24 GiB GPU, its pinned weights never finished downloading, no adapter was trained, and Qwen's license allows non-commercial use only.
-
-The FastAPI service in `backend/` was built for this pipeline. It loads `models/base` plus a QLoRA adapter, so it does not serve the SmolLM2 model yet, and the web UI can't use SmolLM2 until it does.
-
-<details>
-<summary>Qwen pipeline commands</summary>
-
-Intended for **Linux x86_64, Python 3.11, and an NVIDIA GPU with at least 16 GiB VRAM**. Install a CUDA-compatible PyTorch build first, then:
-
-```bash
-python -m pip install -r requirements.txt
-python scripts/generate_dataset.py
-python scripts/validate_dataset.py
-python scripts/download_model.py
-python scripts/preflight.py
-python scripts/train.py
-python scripts/evaluate.py --adapter experiments/qlora-001/best-adapter
-```
-
-The pilot dataset has only six examples, below the preflight minimum of 100 train / 20 validation / 20 test.
-
-To run the API (needs complete base weights, a trained adapter, CUDA and an API key):
-
-```bash
-export GOALMIND_BASE="models/base"
-export GOALMIND_ADAPTER="models/final"
-export GOALMIND_API_KEY="<secret>"
-uvicorn backend.main:app --host 127.0.0.1 --port 8000
-```
-
-All routes except `GET /health` require the `X-API-Key` header. Keep the server bound to localhost. See the [API documentation](API_DOCUMENTATION.md), [environment setup](environment_setup.md), [training guide](TRAINING_GUIDE.md) and [deployment guide](DEPLOYMENT_GUIDE.md).
-
-</details>
+The project started with a QLoRA fine-tune of Qwen2.5-3B-Instruct. It never trained, and its files were removed from the repository; see [TRAINING_ARCHITECTURE.md](TRAINING_ARCHITECTURE.md#9-history-v1-and-the-original-3b-plan).
 
 ## License and attribution
 
-SmolLM2-135M-Instruct is Apache-2.0. The legacy Qwen2.5-3B-Instruct model is under the Qwen Research License (non-commercial only). See [LICENSE_AND_ATTRIBUTION.md](LICENSE_AND_ATTRIBUTION.md) before redistributing model files or adapters.
+SmolLM2-135M-Instruct and SmolLM2-360M-Instruct are Apache-2.0.

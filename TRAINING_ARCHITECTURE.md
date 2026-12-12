@@ -268,7 +268,7 @@ What the numbers show:
 
 ## 9. History: v1 and the original 3B plan
 
-1. **Original plan:** QLoRA fine-tuning of Qwen2.5-3B-Instruct (files in `scripts/`, `backend/`, `dataset/` at the project root). This never trained: the base weights were incomplete, and the pilot dataset had only 6 examples.
+1. **Original plan:** QLoRA fine-tuning of Qwen2.5-3B-Instruct (files in `scripts/`, `backend/`, `dataset/` at the project root). This never trained: the base weights were incomplete, and the pilot dataset had only 6 examples. Those files were removed from the repository in the `cleanup/v1-v2` cleanup; they remain in git history before that commit.
 2. **v1 (`small/outputs/goalmind-small`):** SmolLM2-135M fully fine-tuned on plans built from templates by `small/scripts/generate_data.py`. It reached 99% valid plans (98% on unseen topics), against 0% for the untuned base model. But the plans were generic, there was no conversation history, and anything that wasn't a goal came out as a forced plan.
 3. **v2 (this document):** replaced templates with distillation from a 7B teacher. Added replies, follow-ups with history and Python syntax answers, plus the 360M size.
 
