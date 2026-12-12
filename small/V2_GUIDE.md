@@ -20,7 +20,7 @@ Disk size can't be changed after renting. On a machine with less disk, use the 4
 16 GB free instead of 30: put `TEACHER=Qwen/Qwen2.5-7B-Instruct-AWQ` in front of each `bash run_v2_on_gpu.sh` command.
 The script checks free space before downloading anything.
 
-1. Upload `small_v2.zip` in Jupyter and unzip it:
+1. Build the bundle from the repository root with `git archive -o small_v2.zip HEAD small`, upload `small_v2.zip` in Jupyter and unzip it:
    ```bash
    python -m zipfile -e small_v2.zip . && cd small
    ```
