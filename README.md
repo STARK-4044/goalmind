@@ -1,24 +1,21 @@
 # GoalMind
 
-GoalMind turns a user's goal into a structured, dependency-aware plan. Each plan is a list of numbered steps; each step says which steps it depends on and gives a "done when" check.
+GoalMind turns a goal into a step-by-step plan. You type something like *"build a todo app with React in 2 weeks"* and get back a short analysis, clarifying questions, and a list of tasks with dependencies and a "done when" check for each. It also answers follow-ups ("explain step 2", "add a step for testing", "make it shorter"), small talk, and basic Python syntax questions.
 
-The model is **SmolLM2-135M-Instruct** (`HuggingFaceTB/SmolLM2-135M-Instruct`, Apache-2.0), fully fine-tuned on 3,000 synthetic goal/plan pairs. It is small enough to train for free on a Kaggle or Colab GPU. The pipeline lives in [`small/`](small/README.md).
-
-> **Project status:** The SmolLM2 data, training, evaluation and prediction scripts are ready, but no training run has finished yet, so there is no trained checkpoint in this repository. The web UI runs in demo mode until a model is served.
+The model is **SmolLM2-360M-Instruct**, fully fine-tuned on about 11,400 conversations written by a teacher model (Qwen2.5-7B-Instruct). It is small enough to run on an ordinary laptop CPU. The web app is a ChatGPT-style chat built with React and HeroUI, with sign-in and chat history stored in Supabase.
 
 ![GoalMind turning a goal into ordered steps](docs/screenshots/plan-light.png)
 
-## Web UI
+## How it fits together
 
-A chat-style web app in `frontend/` (React 19, HeroUI v3, Tailwind CSS v4, Vite). You type a goal and get back numbered steps, each with its dependencies ("after 2, 3") and a "done when" check. The app keeps chat history, offers light and dark themes, and works on mobile.
-
-```bash
-cd frontend
-npm install
-npm run dev   # http://localhost:5173
 ```
-
-**Demo mode** is on by default. Plans come from a built-in offline stand-in, and each reply is labelled as a demo. Sign-in is local only and is not real authentication. See [frontend/README.md](frontend/README.md) for details.
+Browser (frontend/, Vite + React + HeroUI)
+   │  sign-in, chat history  ──►  Supabase (Auth + Postgres)
+   │  /api/goal/decompose
+   ▼
+Model server (small/server.py, FastAPI, CPU)
+   └── small/outputs/v2-360m   (the trained model)
+```
 
 | Sign in | New chat |
 | --- | --- |
@@ -28,36 +25,137 @@ npm run dev   # http://localhost:5173
 | --- | --- |
 | ![Plan in dark theme](docs/screenshots/plan-dark.png) | <img src="docs/screenshots/mobile.png" alt="Plan on a phone-sized screen" width="260"> |
 
-## Train the model
+## Run it locally
 
-Training needs an NVIDIA GPU; a free Kaggle or Colab T4 is enough. On the GPU machine, from the `small/` folder:
+You need **Python 3.10+**, **Node.js 20+**, and a **Supabase project**. No GPU is needed.
 
-```bash
-bash run_on_gpu.sh
+### 1. Get the model
+
+Model files are not on GitHub (the model is about 720 MB). Put the trained model folder at:
+
+```
+small/outputs/v2-360m/
+    model.safetensors
+    config.json
+    tokenizer.json
+    goalmind_format.json
+    ...
 ```
 
-That one command installs packages, validates the data, trains, evaluates against the untrained base model, tries one goal, and packs everything into `goalmind-small-results.tgz`. Step-by-step instructions for Kaggle, Colab, Vast.ai and RunPod are in [small/README.md](small/README.md). To train on Camber, build the upload bundle with `git archive -o small.zip HEAD small`, upload it and follow [`goalmind_camber.ipynb`](goalmind_camber.ipynb).
+If you have the training results archive, unpack only the model from it:
 
-Once trained, try it on your own goal:
+```powershell
+cd small
+tar -xzf goalmind-v2-results.tgz outputs/v2-360m
+```
+
+### 2. Set up Supabase (once)
+
+In the Supabase dashboard, open **SQL Editor**, paste the contents of `frontend/supabase/schema.sql`, and run it. This creates the `chats` and `messages` tables with row-level security, so each user only sees their own chats. If the app later says it can't find `public.messages`, run this as well:
+
+```sql
+notify pgrst, 'reload schema';
+```
+
+Under **Project Settings → API**, copy the **project URL** and the **publishable key** (`sb_publishable_...`). You need both in the next steps. Never use the secret key or the database password in this project.
+
+### 3. Start the model server
+
+```powershell
+cd small
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-server.txt
+
+$env:SUPABASE_URL = "https://<your-project-ref>.supabase.co"
+$env:SUPABASE_PUBLISHABLE_KEY = "sb_publishable_..."
+$env:GOALMIND_MODEL = "outputs\v2-360m"
+uvicorn server:app --host 127.0.0.1 --port 8000
+```
+
+- The venv and `pip install` lines are only needed the first time. After that, just activate the venv, set the variables and start uvicorn.
+- On macOS or Linux, use `source .venv/bin/activate` and `export NAME=value` instead.
+- To check it's working, open http://127.0.0.1:8000/health. It should report `"format": 2`.
+
+Optional server settings:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `GOALMIND_MODEL` | `outputs/goalmind-small` | Model folder to load |
+| `GOALMIND_RATE_LIMIT` | `20` | Requests per minute per user |
+| `ALLOWED_ORIGINS` | *(none)* | Comma-separated origins for CORS; only needed if the frontend is not served through the Vite proxy |
+
+### 4. Start the web app
+
+Create `frontend/.env.local`. Don't commit it: make sure `.env.local` is listed in `.gitignore`.
+
+```
+VITE_SUPABASE_URL=https://<your-project-ref>.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+Then, in a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173, sign up, and confirm your email. Then sign in and check that **Settings → Demo mode is off**. The dev server forwards `/api` to the model server on port 8000, so the two need no extra configuration.
+
+Each answer takes roughly 10–30 seconds on a laptop CPU.
+
+## What to expect
+
+These are the results on 580 held-out test conversations. "Unseen topics" are goal categories the model never saw in training.
+
+| | v2-360m |
+| --- | --- |
+| Valid output (plans and replies) | 92–100% across all groups |
+| Plan quality, seen topics (1–5, graded by the teacher; teacher itself scores 4.5) | 4.22 |
+| Plan quality, unseen topics | 4.01 |
+| Follow-up requests to change the plan actually carried out | 48% |
+| Python syntax answers that include a code example | 15% |
+
+Plans are its strength. Changing a plan on request and Python syntax explanations are weaker, and syntax explanations can be wrong. GoalMind can make mistakes, so check important plans before acting on them.
+
+**Tips for good results**
+- Describe one concrete goal, ideally with a deadline.
+- For follow-ups, name the step ("explain t2", "remove the testing step") rather than just "ok next".
+
+## Training
+
+For how the model, data pipeline and training methods work, see [`TRAINING_ARCHITECTURE.md`](TRAINING_ARCHITECTURE.md).
+
+Training runs on a rented 24 GB GPU (we used Vast.ai) and takes about 2–2.5 hours end to end. That covers generating the data with the teacher model, training the 135M and 360M models, and evaluating them. See [`small/V2_GUIDE.md`](small/V2_GUIDE.md) for the full steps. The short version, on the GPU machine:
 
 ```bash
-python small/scripts/predict.py "Build a recipe manager web app and deploy it"
+git clone <this repo> goalmind && cd goalmind/small
+nohup bash run_v2_on_gpu.sh > run_v2.log 2>&1 &
+tail -f run_v2.log
 ```
+
+When it finishes, download `goalmind-v2-results.tgz` before deleting the instance. Deleting the instance wipes its disk.
+
+The older v1 pipeline (template data, SmolLM2-135M) is still available: see [`small/README.md`](small/README.md) for running it on Kaggle, Colab, Vast or RunPod.
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `small/` | **Main model:** SmolLM2-135M data, training, evaluation and prediction |
-| `goalmind_camber.ipynb` | Notebook for training on Camber |
-| `frontend/` | Web UI (React + HeroUI) |
-| `docs/` | UI screenshots |
-| `TRAINING_ARCHITECTURE.md` | How v1 and v2 were built and trained, with results |
+| `small/server.py` | FastAPI model server (Supabase sign-in check, rate limit, plan repair) |
+| `small/distill/` | Teacher-model data generation (goals, plans, follow-ups, Python syntax) |
+| `small/scripts/` | Training, evaluation, and shared format helpers |
+| `small/run_v2_on_gpu.sh` | One-command GPU pipeline: data → train → evaluate → pack results |
+| `small/outputs/` | Trained models and evaluation reports (not in git) |
+| `small/README.md`, `small/run_on_gpu.sh` | v1 pipeline (template data, SmolLM2-135M) |
+| `goalmind_camber.ipynb` | Notebook for training v1 on Camber |
+| `frontend/` | React + HeroUI chat app |
+| `frontend/supabase/schema.sql` | Database tables and security policies |
+| `docs/screenshots/` | UI screenshots used in this README |
 
-## History
+## License
 
-The project started with a QLoRA fine-tune of Qwen2.5-3B-Instruct. It never trained, and its files were removed from the repository; see [TRAINING_ARCHITECTURE.md](TRAINING_ARCHITECTURE.md#9-history-v1-and-the-original-3b-plan).
-
-## License and attribution
-
-SmolLM2-135M-Instruct and SmolLM2-360M-Instruct are Apache-2.0.
+The base model (SmolLM2) and the teacher (Qwen2.5-7B-Instruct) are both Apache-2.0. Check their licenses before redistributing model files.
