@@ -2,7 +2,7 @@
 
 GoalMind turns a goal into a step-by-step plan. You type something like *"build a todo app with React in 2 weeks"* and get back a short analysis, clarifying questions, and a list of tasks with dependencies and a "done when" check for each. It also answers follow-ups ("explain step 2", "add a step for testing", "make it shorter"), small talk, and basic Python syntax questions.
 
-The model is **SmolLM2-360M-Instruct**, fully fine-tuned on about 11,400 conversations written by a teacher model (Qwen2.5-7B-Instruct). It is small enough to run on an ordinary laptop CPU. The web app is a ChatGPT-style chat built with React and HeroUI, with sign-in and chat history stored in Supabase.
+The model is **SmolLM2-360M-Instruct**, fully fine-tuned on about 11,400 conversations written by a teacher model (Qwen2.5-7B-Instruct). It is small enough to run on an ordinary laptop CPU. The trained model is published on Hugging Face as [stark404/goalmind-v2-360m](https://huggingface.co/stark404/goalmind-v2-360m). The web app is a ChatGPT-style chat built with React and HeroUI, with sign-in and chat history stored in Supabase.
 
 ![GoalMind turning a goal into ordered steps](docs/screenshots/plan-light.png)
 
@@ -31,23 +31,22 @@ You need **Python 3.10+**, **Node.js 20+**, and a **Supabase project**. No GPU i
 
 ### 1. Get the model
 
-Model files are not on GitHub (the model is about 720 MB). Put the trained model folder at:
-
-```
-small/outputs/v2-360m/
-    model.safetensors
-    config.json
-    tokenizer.json
-    goalmind_format.json
-    ...
-```
-
-If you have the training results archive, unpack only the model from it:
+The trained model is on Hugging Face: [stark404/goalmind-v2-360m](https://huggingface.co/stark404/goalmind-v2-360m) (about 720 MB, not stored on GitHub). Download it into `small/outputs/v2-360m`:
 
 ```powershell
 cd small
-tar -xzf goalmind-v2-results.tgz outputs/v2-360m
+pip install -U huggingface_hub
+hf download stark404/goalmind-v2-360m --local-dir outputs/v2-360m
 ```
+
+Or clone it with git (needs [Git LFS](https://git-lfs.com), otherwise you only get small placeholder files):
+
+```powershell
+git lfs install
+git clone https://huggingface.co/stark404/goalmind-v2-360m small/outputs/v2-360m
+```
+
+If you trained the model yourself, unpack it from the results archive instead: `tar -xzf goalmind-v2-results.tgz outputs/v2-360m` (run inside `small`).
 
 ### 2. Set up Supabase (once)
 
