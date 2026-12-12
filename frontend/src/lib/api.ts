@@ -78,7 +78,11 @@ export function planToModelJson(plan: Plan): string {
 
 /** The previous exchange (user message + GoalMind's answer), so follow-ups like "add a login step" have context. */
 export function historyFor(messages: Message[]): Turn[] {
-  const i = messages.map((m) => m.role === "assistant" && !m.error).lastIndexOf(true);
+  // Prefer the latest plan exchange: the model was trained on follow-ups that
+  // come right after a plan, so "ok next" still needs the plan to answer well.
+  const ok = (m: Message) => m.role === "assistant" && !m.error;
+  let i = messages.map((m) => ok(m) && !!m.plan).lastIndexOf(true);
+  if (i < 0) i = messages.map(ok).lastIndexOf(true);
   if (i < 1 || messages[i - 1].role !== "user") return [];
   const a = messages[i];
   const content = a.plan ? planToModelJson(a.plan) : JSON.stringify({ reply: a.text });
